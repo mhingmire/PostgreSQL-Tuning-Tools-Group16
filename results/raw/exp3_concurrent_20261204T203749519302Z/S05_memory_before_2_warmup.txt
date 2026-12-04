@@ -1,0 +1,13 @@
+pgbench (17.12 (Debian 17.12-1.pgdg13+1))
+transaction type: /tmp/p3_exp3_exp3_concurrent_20261204T203749519302Z_S05_memory_before_2/query.sql
+scaling factor: 1
+query mode: simple
+number of clients: 10
+number of threads: 2
+maximum number of tries: 1
+duration: 5 s
+number of transactions actually processed: 22
+number of failed transactions: 0 (0.000%)
+latency average = 2848.126 ms
+initial connection time = 17.039 ms
+tps = 3.511081 (without initial connection time)

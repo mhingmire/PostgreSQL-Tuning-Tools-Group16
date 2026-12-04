@@ -1,0 +1,74 @@
+[
+  {
+    "case": "S05_memory",
+    "before_runs": 3,
+    "after_runs": 3,
+    "before_mean_ms": 161.225,
+    "after_mean_ms": 132.53466666666668,
+    "before_sd_ms": 11.05282167593415,
+    "after_sd_ms": 15.185356509918806,
+    "reduction_pct": 17.79521372822659,
+    "before_temp_written_mean": 2151.3333333333335,
+    "after_temp_written_mean": 0
+  },
+  {
+    "case": "S05_planner_cost",
+    "before_runs": 3,
+    "after_runs": 3,
+    "before_mean_ms": 118.08133333333333,
+    "after_mean_ms": 105.14566666666667,
+    "before_sd_ms": 4.865006714623668,
+    "after_sd_ms": 8.968009831246475,
+    "reduction_pct": 10.954878558281857,
+    "before_temp_written_mean": 0,
+    "after_temp_written_mean": 0
+  },
+  {
+    "case": "S06_email",
+    "before_runs": 3,
+    "after_runs": 3,
+    "before_mean_ms": 8.983333333333334,
+    "after_mean_ms": 0.028999999999999998,
+    "before_sd_ms": 0.7310911935821228,
+    "after_sd_ms": 0.012999999999999998,
+    "reduction_pct": 99.67717996289424,
+    "before_temp_written_mean": 0,
+    "after_temp_written_mean": 0
+  },
+  {
+    "case": "S06_year",
+    "before_runs": 3,
+    "after_runs": 3,
+    "before_mean_ms": 34.195,
+    "after_mean_ms": 25.107,
+    "before_sd_ms": 3.881446766348859,
+    "after_sd_ms": 2.6487725459163154,
+    "reduction_pct": 26.576984939318617,
+    "before_temp_written_mean": 0,
+    "after_temp_written_mean": 0
+  },
+  {
+    "case": "S07_cast_join",
+    "before_runs": 3,
+    "after_runs": 3,
+    "before_mean_ms": 42.705333333333336,
+    "after_mean_ms": 5.353666666666666,
+    "before_sd_ms": 3.4742061443347496,
+    "after_sd_ms": 0.52350390001731,
+    "reduction_pct": 87.46370476755439,
+    "before_temp_written_mean": 0,
+    "after_temp_written_mean": 0
+  },
+  {
+    "case": "S07_hash_memory",
+    "before_runs": 3,
+    "after_runs": 3,
+    "before_mean_ms": 102.95066666666666,
+    "after_mean_ms": 86.13333333333334,
+    "before_sd_ms": 11.183540688589343,
+    "after_sd_ms": 2.0311431100080894,
+    "reduction_pct": 16.335332133189997,
+    "before_temp_written_mean": 782.3333333333334,
+    "after_temp_written_mean": 0
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "version": "PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "customers": 20000,
+  "orders": 500000,
+  "settings": {
+    "effective_cache_size": "98304 8kB",
+    "log_min_duration_statement": "0 ms",
+    "max_parallel_workers_per_gather": "2",
+    "random_page_cost": "1.1",
+    "shared_buffers": "32768 8kB",
+    "work_mem": "4096 kB"
+  },
+  "indexes": [
+    "CREATE UNIQUE INDEX customers_customer_code_key ON public.customers USING btree (customer_code)",
+    "CREATE UNIQUE INDEX customers_email_key ON public.customers USING btree (email)",
+    "CREATE UNIQUE INDEX customers_pkey ON public.customers USING btree (customer_id)",
+    "CREATE INDEX idx_orders_customer_id ON public.orders USING btree (customer_id)",
+    "CREATE UNIQUE INDEX orders_pkey ON public.orders USING btree (order_id)"
+  ]
+}
