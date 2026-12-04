@@ -169,7 +169,7 @@ def collect_db_stats(container: str, user: str, db: str) -> dict[str, Any]:
             shared_blks_hit,
             shared_blks_read,
             temp_blks_written,
-            LEFT(REGEXP_REPLACE(query, '\s+', ' ', 'g'), 140) AS query_snippet
+            LEFT(REGEXP_REPLACE(query, '\\s+', ' ', 'g'), 140) AS query_snippet
         FROM pg_stat_statements
         WHERE dbid = (SELECT oid FROM pg_database WHERE datname = current_database())
         ORDER BY total_exec_time DESC
@@ -433,6 +433,12 @@ def main() -> int:
     parser.add_argument("--threads", type=int, default=int(os.getenv("PGBENCH_THREADS", "2")))
     parser.add_argument("--duration", type=int, default=int(os.getenv("PGBENCH_DURATION_SECONDS", "30")))
     parser.add_argument("--query-repeats", type=int, default=3, help="EXPLAIN ANALYZE repeats per custom query per run")
+    parser.add_argument(
+        "--warmup-seconds",
+        type=int,
+        default=0,
+        help="Unmeasured pgbench warm-up before run 1 so the first measured run is not a cold-cache outlier (0 = off)",
+    )
     args = parser.parse_args()
 
     if args.runs < 3:
@@ -447,6 +453,19 @@ def main() -> int:
     processed_dir = repo_root / "results" / "processed"
     raw_dir.mkdir(parents=True, exist_ok=True)
     processed_dir.mkdir(parents=True, exist_ok=True)
+
+    if args.warmup_seconds > 0:
+        print(f"[{args.label}] Warm-up: {args.warmup_seconds}s unmeasured pgbench...")
+        warm_cmd = [
+            "pgbench", "-c", str(args.clients), "-j", str(args.threads),
+            "-T", str(args.warmup_seconds), "-U", user,
+        ]
+        if args.workload == "custom_orders":
+            warm_cmd.extend(["-n", "-f", "/project/workload/pgbench/custom_order_oltp.sql"])
+        warm_cmd.append(db)
+        subprocess.run(["docker", "exec", container, *warm_cmd], capture_output=True, text=True, check=True)
+        for q in CUSTOM_BENCHMARK_QUERIES:
+            run_psql_exec(container, user, db, q["sql"])
 
     run_records: list[dict[str, Any]] = []
     for run_idx in range(1, args.runs + 1):
@@ -495,6 +514,7 @@ def main() -> int:
             "threads": args.threads,
             "duration_seconds": args.duration,
             "query_repeats": args.query_repeats,
+            "warmup_seconds": args.warmup_seconds,
             "pgbench_scale": int(os.getenv("PGBENCH_SCALE", "50")),
         },
         run_records=run_records,
