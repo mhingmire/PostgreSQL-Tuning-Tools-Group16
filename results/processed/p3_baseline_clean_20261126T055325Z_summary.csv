@@ -1,0 +1,4 @@
+label,run,tps,latency_avg_ms,latency_p50_ms,latency_p95_ms,latency_p99_ms,blks_hit,blks_read,cache_hit_ratio_pct,temp_files,temp_bytes,wall_seconds
+p3_baseline_clean,1,74.025095,135.089,121.567,237.656,306.785,61451393,14,100.0,0,0,64.518
+p3_baseline_clean,2,64.730197,154.487,140.376,254.639,292.479,53779492,0,100.0,0,0,64.722
+p3_baseline_clean,3,50.229788,199.085,180.899,346.679,437.621,41786841,0,100.0,0,0,65.992
