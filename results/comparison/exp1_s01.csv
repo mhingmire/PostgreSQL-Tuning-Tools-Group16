@@ -1,0 +1,8 @@
+metric,before,after,delta_pct,improved
+TPS (higher is better),86.786,1742.74,1908.09,True
+Average Latency ms (lower is better),115.541,5.741,-95.03,True
+p95 Latency ms (lower is better),184.29,7.003,-96.2,True
+Cache Hit Ratio % (higher is better),99.844,100.0,0.16,True
+Shared Blocks Hit (mean),71905042.3,7169582.7,-90.03,False
+Shared Blocks Read (lower is better),104763.7,0.7,-100.0,True
+Temp Bytes (lower is better),0.0,0.0,0.0,False
