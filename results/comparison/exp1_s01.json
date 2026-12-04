@@ -1,0 +1,105 @@
+{
+  "before_label": "exp1_s01_before",
+  "after_label": "exp1_s01_after",
+  "aggregate_comparison": [
+    {
+      "metric": "TPS (higher is better)",
+      "before": 86.786,
+      "after": 1742.74,
+      "delta_pct": 1908.09,
+      "improved": true
+    },
+    {
+      "metric": "Average Latency ms (lower is better)",
+      "before": 115.541,
+      "after": 5.741,
+      "delta_pct": -95.03,
+      "improved": true
+    },
+    {
+      "metric": "p95 Latency ms (lower is better)",
+      "before": 184.29,
+      "after": 7.003,
+      "delta_pct": -96.2,
+      "improved": true
+    },
+    {
+      "metric": "Cache Hit Ratio % (higher is better)",
+      "before": 99.844,
+      "after": 100.0,
+      "delta_pct": 0.16,
+      "improved": true
+    },
+    {
+      "metric": "Shared Blocks Hit (mean)",
+      "before": 71905042.3,
+      "after": 7169582.7,
+      "delta_pct": -90.03,
+      "improved": false
+    },
+    {
+      "metric": "Shared Blocks Read (lower is better)",
+      "before": 104763.7,
+      "after": 0.7,
+      "delta_pct": -100.0,
+      "improved": true
+    },
+    {
+      "metric": "Temp Bytes (lower is better)",
+      "before": 0.0,
+      "after": 0.0,
+      "delta_pct": 0.0,
+      "improved": false
+    }
+  ],
+  "query_comparison": [
+    {
+      "query_id": "Q1_status_date_filter",
+      "before_ms": 50.631,
+      "after_ms": 1.125,
+      "delta_pct": -97.78,
+      "before_blks_read": 0.0,
+      "after_blks_read": 0.0
+    },
+    {
+      "query_id": "Q2_priority_cancelled_agg",
+      "before_ms": 57.044,
+      "after_ms": 34.821,
+      "delta_pct": -38.96,
+      "before_blks_read": 0.0,
+      "after_blks_read": 0.0
+    },
+    {
+      "query_id": "Q3_region_segment_join",
+      "before_ms": 159.6,
+      "after_ms": 154.778,
+      "delta_pct": -3.02,
+      "before_blks_read": 0.0,
+      "after_blks_read": 0.0
+    },
+    {
+      "query_id": "Q4_customer_email_lookup",
+      "before_ms": 0.374,
+      "after_ms": 0.151,
+      "delta_pct": -59.63,
+      "before_blks_read": 0.0,
+      "after_blks_read": 0.0
+    },
+    {
+      "query_id": "Q5_region_top_orders_sort",
+      "before_ms": 71.599,
+      "after_ms": 71.663,
+      "delta_pct": 0.09,
+      "before_blks_read": 0.0,
+      "after_blks_read": 0.0
+    },
+    {
+      "query_id": "Q6_vip_top_spenders",
+      "before_ms": 21.231,
+      "after_ms": 20.14,
+      "delta_pct": -5.14,
+      "before_blks_read": 0.0,
+      "after_blks_read": 0.0
+    }
+  ]
+}
