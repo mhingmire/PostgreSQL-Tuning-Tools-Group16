@@ -1,0 +1,13 @@
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+ pg_stat_reset 
+---------------
+ 
+(1 row)
+
+   pg_stat_statements_reset    
+-------------------------------
+ 2026-12-04 03:47:54.843629+00
+(1 row)
+
