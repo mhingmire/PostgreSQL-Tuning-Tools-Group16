@@ -1,0 +1,1155 @@
+{
+  "label": "exp1_s01_before",
+  "timestamp_utc": "2026-12-04T06:10:56.468685+00:00",
+  "workload_mode": "custom_orders",
+  "parameters": {
+    "clients": 10,
+    "threads": 2,
+    "duration_seconds": 60,
+    "query_repeats": 3,
+    "pgbench_scale": 50
+  },
+  "runs_completed": 3,
+  "aggregate_metrics": {
+    "tps_mean": 92.166,
+    "tps_stddev": 8.023,
+    "latency_avg_ms_mean": 109.071,
+    "latency_p95_ms_mean": 158.409,
+    "cache_hit_ratio_pct_mean": 99.885,
+    "blks_hit_mean": 77749407.7,
+    "blks_read_mean": 80851.0,
+    "temp_bytes_mean": 0.0
+  },
+  "custom_query_summary": {
+    "Q1_status_date_filter": {
+      "mean_exec_ms": 47.121,
+      "stddev_exec_ms": 0.301,
+      "avg_shared_blks_hit": 13849.0,
+      "avg_shared_blks_read": 0.0
+    },
+    "Q2_priority_cancelled_agg": {
+      "mean_exec_ms": 52.326,
+      "stddev_exec_ms": 5.015,
+      "avg_shared_blks_hit": 13775.0,
+      "avg_shared_blks_read": 0.0
+    },
+    "Q3_region_segment_join": {
+      "mean_exec_ms": 140.127,
+      "stddev_exec_ms": 9.231,
+      "avg_shared_blks_hit": 15172.0,
+      "avg_shared_blks_read": 0.0
+    },
+    "Q4_customer_email_lookup": {
+      "mean_exec_ms": 0.347,
+      "stddev_exec_ms": 0.285,
+      "avg_shared_blks_hit": 3.9,
+      "avg_shared_blks_read": 0.1
+    },
+    "Q5_region_top_orders_sort": {
+      "mean_exec_ms": 71.677,
+      "stddev_exec_ms": 3.207,
+      "avg_shared_blks_hit": 13863.0,
+      "avg_shared_blks_read": 0.0
+    },
+    "Q6_vip_top_spenders": {
+      "mean_exec_ms": 20.206,
+      "stddev_exec_ms": 0.732,
+      "avg_shared_blks_hit": 3396.0,
+      "avg_shared_blks_read": 0.0
+    }
+  },
+  "per_run": [
+    {
+      "run": 1,
+      "wall_seconds": 70.501,
+      "pgbench": {
+        "transactions_processed": 5002,
+        "tps": 83.293771,
+        "latency_avg_ms": 120.057,
+        "latency_p50_ms": 113.659,
+        "latency_p95_ms": 180.419,
+        "latency_p99_ms": 228.552,
+        "logged_tx_samples": 5002
+      },
+      "custom_queries": [
+        {
+          "query_id": "Q1_status_date_filter",
+          "repeats": 3,
+          "top_node_type": "Limit",
+          "mean_exec_ms": 47.468,
+          "p95_exec_ms": 50.229,
+          "min_exec_ms": 45.259,
+          "max_exec_ms": 50.643,
+          "avg_shared_blks_hit": 13849.0,
+          "avg_shared_blks_read": 0.0,
+          "avg_temp_blks_written": 0.0
+        },
+        {
+          "query_id": "Q2_priority_cancelled_agg",
+          "repeats": 3,
+          "top_node_type": "Aggregate",
+          "mean_exec_ms": 49.021,
+          "p95_exec_ms": 51.53,
+          "min_exec_ms": 47.463,
+          "max_exec_ms": 51.963,
+          "avg_shared_blks_hit": 13775.0,
+          "avg_shared_blks_read": 0.0,
+          "avg_temp_blks_written": 0.0
+        },
+        {
+          "query_id": "Q3_region_segment_join",
+          "repeats": 3,
+          "top_node_type": "Sort",
+          "mean_exec_ms": 142.241,
+          "p95_exec_ms": 148.373,
+          "min_exec_ms": 137.677,
+          "max_exec_ms": 149.335,
+          "avg_shared_blks_hit": 15160.0,
+          "avg_shared_blks_read": 0.0,
+          "avg_temp_blks_written": 0.0
+        },
+        {
+          "query_id": "Q4_customer_email_lookup",
+          "repeats": 3,
+          "top_node_type": "Index Scan",
+          "mean_exec_ms": 0.676,
+          "p95_exec_ms": 1.428,
+          "min_exec_ms": 0.153,
+          "max_exec_ms": 1.551,
+          "avg_shared_blks_hit": 3.7,
+          "avg_shared_blks_read": 0.3,
+          "avg_temp_blks_written": 0.0
+        },
+        {
+          "query_id": "Q5_region_top_orders_sort",
+          "repeats": 3,
+          "top_node_type": "Limit",
+          "mean_exec_ms": 75.275,
+          "p95_exec_ms": 84.489,
+          "min_exec_ms": 68.572,
+          "max_exec_ms": 85.954,
+          "avg_shared_blks_hit": 13863.0,
+          "avg_shared_blks_read": 0.0,
+          "avg_temp_blks_written": 0.0
+        },
+        {
+          "query_id": "Q6_vip_top_spenders",
+          "repeats": 3,
+          "top_node_type": "Limit",
+          "mean_exec_ms": 20.621,
+          "p95_exec_ms": 20.895,
+          "min_exec_ms": 20.373,
+          "max_exec_ms": 20.932,
+          "avg_shared_blks_hit": 3392.0,
+          "avg_shared_blks_read": 0.0,
+          "avg_temp_blks_written": 0.0
+        }
+      ],
+      "db_stats": {
+        "database": {
+          "datname": "tuning_lab",
+          "xact_commit": 24749,
+          "xact_rollback": 0,
+          "blks_read": 242446,
+          "blks_hit": 70135352,
+          "cache_hit_ratio_pct": 99.6555,
+          "temp_files": 0,
+          "temp_bytes": 0,
+          "deadlocks": 0,
+          "blk_read_time": 5267.536,
+          "blk_write_time": 0.615
+        },
+        "tables": [
+          {
+            "relname": "customers",
+            "seq_scan": 12,
+            "seq_tup_read": 240000,
+            "idx_scan": 10019,
+            "idx_tup_fetch": 10019,
+            "n_live_tup": 0,
+            "n_dead_tup": 120,
+            "total_bytes": 6864896
+          },
+          {
+            "relname": "orders",
+            "seq_scan": 9853,
+            "seq_tup_read": 2507000000,
+            "idx_scan": 5338,
+            "idx_tup_fetch": 132744,
+            "n_live_tup": 0,
+            "n_dead_tup": 0,
+            "total_bytes": 127975424
+          },
+          {
+            "relname": "pgbench_accounts",
+            "seq_scan": 0,
+            "seq_tup_read": 0,
+            "idx_scan": 0,
+            "idx_tup_fetch": 0,
+            "n_live_tup": 0,
+            "n_dead_tup": 0,
+            "total_bytes": 786120704
+          },
+          {
+            "relname": "pgbench_branches",
+            "seq_scan": 0,
+            "seq_tup_read": 0,
+            "idx_scan": 0,
+            "idx_tup_fetch": 0,
+            "n_live_tup": 0,
+            "n_dead_tup": 0,
+            "total_bytes": 57344
+          },
+          {
+            "relname": "pgbench_history",
+            "seq_scan": 0,
+            "seq_tup_read": 0,
+            "idx_scan": null,
+            "idx_tup_fetch": null,
+            "n_live_tup": 0,
+            "n_dead_tup": 0,
+            "total_bytes": 958464
+          },
+          {
+            "relname": "pgbench_tellers",
+            "seq_scan": 0,
+            "seq_tup_read": 0,
+            "idx_scan": 0,
+            "idx_tup_fetch": 0,
+            "n_live_tup": 0,
+            "n_dead_tup": 0,
+            "total_bytes": 139264
+          }
+        ],
+        "top_statements": [
+          {
+            "queryid": "2813641803418378521",
+            "calls": 5002,
+            "total_exec_ms": 528415.056,
+            "mean_exec_ms": 105.641,
+            "rows": 125050,
+            "shared_blks_hit": 68839369,
+            "shared_blks_read": 241336,
+            "temp_blks_written": 0,
+            "query_snippet": "SELECT order_id, customer_id, total_amount FROM orders WHERE order_status = $1 AND order_date >= TIMESTAMPTZ $2 ORDER BY order_date DESC LIM"
+          },
+          {
+            "queryid": "-8984452581384521298",
+            "calls": 5002,
+            "total_exec_ms": 3474.898,
+            "mean_exec_ms": 0.695,
+            "rows": 5002,
+            "shared_blks_hit": 153823,
+            "shared_blks_read": 1010,
+            "temp_blks_written": 0,
+            "query_snippet": "SELECT c.customer_id, c.segment, COUNT(o.order_id) AS order_cnt, COALESCE(SUM(o.total_amount), $1) AS total_spent FROM customers c LEFT JOIN"
+          },
+          {
+            "queryid": "330351467214470255",
+            "calls": 5002,
+            "total_exec_ms": 1107.519,
+            "mean_exec_ms": 0.221,
+            "rows": 5002,
+            "shared_blks_hit": 30626,
+            "shared_blks_read": 97,
+            "temp_blks_written": 0,
+            "query_snippet": "UPDATE customers SET loyalty_points = loyalty_points + $1 WHERE customer_id = $2"
+          },
+          {
+            "queryid": "5050639621342090166",
+            "calls": 3,
+            "total_exec_ms": 434.238,
+            "mean_exec_ms": 144.746,
+            "rows": 0,
+            "shared_blks_hit": 46506,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT c.region, c.segment, COUNT(o.order_id) AS orders_cnt, ROUND(AVG(o.total_amount), $1) AS avg_o"
+          },
+          {
+            "queryid": "-434439757983098838",
+            "calls": 3,
+            "total_exec_ms": 425.57,
+            "mean_exec_ms": 141.857,
+            "rows": 60,
+            "shared_blks_hit": 45480,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT c.region, c.segment, COUNT(o.order_id) AS orders_cnt, ROUND(AVG(o.total_amount), $1) AS avg_o"
+          },
+          {
+            "queryid": "-5919966743966456919",
+            "calls": 3,
+            "total_exec_ms": 229.112,
+            "mean_exec_ms": 76.371,
+            "rows": 0,
+            "shared_blks_hit": 42006,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT order_id, customer_id, total_amount, order_date FROM orders WHERE shipping_region = $1 ORDER "
+          },
+          {
+            "queryid": "8137100896488119763",
+            "calls": 3,
+            "total_exec_ms": 225.432,
+            "mean_exec_ms": 75.144,
+            "rows": 750,
+            "shared_blks_hit": 41589,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT order_id, customer_id, total_amount, order_date FROM orders WHERE shipping_region = $1 ORDER "
+          },
+          {
+            "queryid": "7725766260012079002",
+            "calls": 3,
+            "total_exec_ms": 150.292,
+            "mean_exec_ms": 50.097,
+            "rows": 0,
+            "shared_blks_hit": 41664,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT COUNT(*) AS cancelled_priority_cnt, COALESCE(SUM(total_amount), $1) AS cancelled_total FROM o"
+          },
+          {
+            "queryid": "2933339577665779295",
+            "calls": 3,
+            "total_exec_ms": 146.72,
+            "mean_exec_ms": 48.907,
+            "rows": 3,
+            "shared_blks_hit": 41325,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT COUNT(*) AS cancelled_priority_cnt, COALESCE(SUM(total_amount), $1) AS cancelled_total FROM o"
+          },
+          {
+            "queryid": "-333173146138785233",
+            "calls": 3,
+            "total_exec_ms": 145.552,
+            "mean_exec_ms": 48.517,
+            "rows": 0,
+            "shared_blks_hit": 41949,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT order_id, customer_id, order_date, total_amount FROM orders WHERE order_status = $1 AND order"
+          },
+          {
+            "queryid": "7821139258918537179",
+            "calls": 3,
+            "total_exec_ms": 142.062,
+            "mean_exec_ms": 47.354,
+            "rows": 300,
+            "shared_blks_hit": 41547,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT order_id, customer_id, order_date, total_amount FROM orders WHERE order_status = $1 AND order"
+          },
+          {
+            "queryid": "3283864849421071609",
+            "calls": 3,
+            "total_exec_ms": 67.623,
+            "mean_exec_ms": 22.541,
+            "rows": 0,
+            "shared_blks_hit": 10926,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT c.customer_id, c.full_name, COUNT(o.order_id) AS order_cnt, SUM(o.total_amount) AS lifetime_s"
+          },
+          {
+            "queryid": "5700467351239851244",
+            "calls": 3,
+            "total_exec_ms": 61.446,
+            "mean_exec_ms": 20.482,
+            "rows": 75,
+            "shared_blks_hit": 10176,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT c.customer_id, c.full_name, COUNT(o.order_id) AS order_cnt, SUM(o.total_amount) AS lifetime_s"
+          },
+          {
+            "queryid": "6115738803058280041",
+            "calls": 3,
+            "total_exec_ms": 5.365,
+            "mean_exec_ms": 1.788,
+            "rows": 0,
+            "shared_blks_hit": 347,
+            "shared_blks_read": 1,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT customer_id, full_name, email, segment FROM customers WHERE email = $1"
+          },
+          {
+            "queryid": "-2761001626806327565",
+            "calls": 1,
+            "total_exec_ms": 2.804,
+            "mean_exec_ms": 2.804,
+            "rows": 1,
+            "shared_blks_hit": 251,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "SELECT COALESCE(json_agg(t), $1::json) FROM ( SELECT relname, seq_scan, seq_tup_read, idx_scan, idx_tup_fetch, n_live_tup, n_dead_tup, pg_to"
+          },
+          {
+            "queryid": "7543423391756699266",
+            "calls": 3,
+            "total_exec_ms": 1.792,
+            "mean_exec_ms": 0.597,
+            "rows": 3,
+            "shared_blks_hit": 11,
+            "shared_blks_read": 1,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT customer_id, full_name, email, segment FROM customers WHERE email = $1"
+          },
+          {
+            "queryid": "5827696473711762202",
+            "calls": 1,
+            "total_exec_ms": 0.406,
+            "mean_exec_ms": 0.406,
+            "rows": 1,
+            "shared_blks_hit": 4,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "SELECT COALESCE(json_agg(t), $1::json) FROM ( SELECT datname, xact_commit, xact_rollback, blks_read, blks_hit, ROUND($2 * blks_hit / NULLIF("
+          },
+          {
+            "queryid": "1852087220203776907",
+            "calls": 1,
+            "total_exec_ms": 0.385,
+            "mean_exec_ms": 0.385,
+            "rows": 1,
+            "shared_blks_hit": 0,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "SELECT pg_stat_statements_reset()"
+          }
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "wall_seconds": 71.627,
+      "pgbench": {
+        "transactions_processed": 5663,
+        "tps": 94.292636,
+        "latency_avg_ms": 106.053,
+        "latency_p50_ms": 99.645,
+        "latency_p95_ms": 151.55,
+        "latency_p99_ms": 177.946,
+        "logged_tx_samples": 5663
+      },
+      "custom_queries": [
+        {
+          "query_id": "Q1_status_date_filter",
+          "repeats": 3,
+          "top_node_type": "Limit",
+          "mean_exec_ms": 46.952,
+          "p95_exec_ms": 49.294,
+          "min_exec_ms": 45.229,
+          "max_exec_ms": 49.664,
+          "avg_shared_blks_hit": 13849.0,
+          "avg_shared_blks_read": 0.0,
+          "avg_temp_blks_written": 0.0
+        },
+        {
+          "query_id": "Q2_priority_cancelled_agg",
+          "repeats": 3,
+          "top_node_type": "Aggregate",
+          "mean_exec_ms": 58.097,
+          "p95_exec_ms": 64.672,
+          "min_exec_ms": 52.431,
+          "max_exec_ms": 65.607,
+          "avg_shared_blks_hit": 13775.0,
+          "avg_shared_blks_read": 0.0,
+          "avg_temp_blks_written": 0.0
+        },
+        {
+          "query_id": "Q3_region_segment_join",
+          "repeats": 3,
+          "top_node_type": "Sort",
+          "mean_exec_ms": 148.117,
+          "p95_exec_ms": 152.018,
+          "min_exec_ms": 142.213,
+          "max_exec_ms": 152.255,
+          "avg_shared_blks_hit": 15178.0,
+          "avg_shared_blks_read": 0.0,
+          "avg_temp_blks_written": 0.0
+        },
+        {
+          "query_id": "Q4_customer_email_lookup",
+          "repeats": 3,
+          "top_node_type": "Index Scan",
+          "mean_exec_ms": 0.188,
+          "p95_exec_ms": 0.259,
+          "min_exec_ms": 0.146,
+          "max_exec_ms": 0.272,
+          "avg_shared_blks_hit": 4.0,
+          "avg_shared_blks_read": 0.0,
+          "avg_temp_blks_written": 0.0
+        },
+        {
+          "query_id": "Q5_region_top_orders_sort",
+          "repeats": 3,
+          "top_node_type": "Limit",
+          "mean_exec_ms": 70.633,
+          "p95_exec_ms": 74.32,
+          "min_exec_ms": 68.247,
+          "max_exec_ms": 74.944,
+          "avg_shared_blks_hit": 13863.0,
+          "avg_shared_blks_read": 0.0,
+          "avg_temp_blks_written": 0.0
+        },
+        {
+          "query_id": "Q6_vip_top_spenders",
+          "repeats": 3,
+          "top_node_type": "Limit",
+          "mean_exec_ms": 20.636,
+          "p95_exec_ms": 21.483,
+          "min_exec_ms": 19.814,
+          "max_exec_ms": 21.592,
+          "avg_shared_blks_hit": 3398.0,
+          "avg_shared_blks_read": 0.0,
+          "avg_temp_blks_written": 0.0
+        }
+      ],
+      "db_stats": {
+        "database": {
+          "datname": "tuning_lab",
+          "xact_commit": 27770,
+          "xact_rollback": 0,
+          "blks_read": 76,
+          "blks_hit": 79624512,
+          "cache_hit_ratio_pct": 99.9999,
+          "temp_files": 0,
+          "temp_bytes": 0,
+          "deadlocks": 0,
+          "blk_read_time": 171.637,
+          "blk_write_time": 0.551
+        },
+        "tables": [
+          {
+            "relname": "customers",
+            "seq_scan": 12,
+            "seq_tup_read": 240000,
+            "idx_scan": 11341,
+            "idx_tup_fetch": 11341,
+            "n_live_tup": 0,
+            "n_dead_tup": 111,
+            "total_bytes": 6922240
+          },
+          {
+            "relname": "orders",
+            "seq_scan": 11033,
+            "seq_tup_read": 2837500000,
+            "idx_scan": 5999,
+            "idx_tup_fetch": 149153,
+            "n_live_tup": 0,
+            "n_dead_tup": 0,
+            "total_bytes": 127975424
+          },
+          {
+            "relname": "pgbench_accounts",
+            "seq_scan": 0,
+            "seq_tup_read": 0,
+            "idx_scan": 0,
+            "idx_tup_fetch": 0,
+            "n_live_tup": 0,
+            "n_dead_tup": 0,
+            "total_bytes": 786120704
+          },
+          {
+            "relname": "pgbench_branches",
+            "seq_scan": 0,
+            "seq_tup_read": 0,
+            "idx_scan": 0,
+            "idx_tup_fetch": 0,
+            "n_live_tup": 0,
+            "n_dead_tup": 0,
+            "total_bytes": 57344
+          },
+          {
+            "relname": "pgbench_history",
+            "seq_scan": 0,
+            "seq_tup_read": 0,
+            "idx_scan": null,
+            "idx_tup_fetch": null,
+            "n_live_tup": 0,
+            "n_dead_tup": 0,
+            "total_bytes": 958464
+          },
+          {
+            "relname": "pgbench_tellers",
+            "seq_scan": 0,
+            "seq_tup_read": 0,
+            "idx_scan": 0,
+            "idx_tup_fetch": 0,
+            "n_live_tup": 0,
+            "n_dead_tup": 0,
+            "total_bytes": 139264
+          }
+        ],
+        "top_statements": [
+          {
+            "queryid": "2813641803418378521",
+            "calls": 5663,
+            "total_exec_ms": 546358.011,
+            "mean_exec_ms": 96.479,
+            "rows": 141575,
+            "shared_blks_hit": 78205183,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "SELECT order_id, customer_id, total_amount FROM orders WHERE order_status = $1 AND order_date >= TIMESTAMPTZ $2 ORDER BY order_date DESC LIM"
+          },
+          {
+            "queryid": "-8984452581384521298",
+            "calls": 5663,
+            "total_exec_ms": 1043.047,
+            "mean_exec_ms": 0.184,
+            "rows": 5663,
+            "shared_blks_hit": 175198,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "SELECT c.customer_id, c.segment, COUNT(o.order_id) AS order_cnt, COALESCE(SUM(o.total_amount), $1) AS total_spent FROM customers c LEFT JOIN"
+          },
+          {
+            "queryid": "330351467214470255",
+            "calls": 5663,
+            "total_exec_ms": 783.333,
+            "mean_exec_ms": 0.138,
+            "rows": 5663,
+            "shared_blks_hit": 34666,
+            "shared_blks_read": 76,
+            "temp_blks_written": 0,
+            "query_snippet": "UPDATE customers SET loyalty_points = loyalty_points + $1 WHERE customer_id = $2"
+          },
+          {
+            "queryid": "5050639621342090166",
+            "calls": 3,
+            "total_exec_ms": 451.507,
+            "mean_exec_ms": 150.502,
+            "rows": 0,
+            "shared_blks_hit": 46560,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT c.region, c.segment, COUNT(o.order_id) AS orders_cnt, ROUND(AVG(o.total_amount), $1) AS avg_o"
+          },
+          {
+            "queryid": "-434439757983098838",
+            "calls": 3,
+            "total_exec_ms": 443.348,
+            "mean_exec_ms": 147.783,
+            "rows": 60,
+            "shared_blks_hit": 45534,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT c.region, c.segment, COUNT(o.order_id) AS orders_cnt, ROUND(AVG(o.total_amount), $1) AS avg_o"
+          },
+          {
+            "queryid": "-5919966743966456919",
+            "calls": 3,
+            "total_exec_ms": 215.171,
+            "mean_exec_ms": 71.724,
+            "rows": 0,
+            "shared_blks_hit": 42006,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT order_id, customer_id, total_amount, order_date FROM orders WHERE shipping_region = $1 ORDER "
+          },
+          {
+            "queryid": "8137100896488119763",
+            "calls": 3,
+            "total_exec_ms": 211.349,
+            "mean_exec_ms": 70.45,
+            "rows": 750,
+            "shared_blks_hit": 41589,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT order_id, customer_id, total_amount, order_date FROM orders WHERE shipping_region = $1 ORDER "
+          },
+          {
+            "queryid": "7725766260012079002",
+            "calls": 3,
+            "total_exec_ms": 178.036,
+            "mean_exec_ms": 59.345,
+            "rows": 0,
+            "shared_blks_hit": 41664,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT COUNT(*) AS cancelled_priority_cnt, COALESCE(SUM(total_amount), $1) AS cancelled_total FROM o"
+          },
+          {
+            "queryid": "2933339577665779295",
+            "calls": 3,
+            "total_exec_ms": 173.912,
+            "mean_exec_ms": 57.971,
+            "rows": 3,
+            "shared_blks_hit": 41325,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT COUNT(*) AS cancelled_priority_cnt, COALESCE(SUM(total_amount), $1) AS cancelled_total FROM o"
+          },
+          {
+            "queryid": "-333173146138785233",
+            "calls": 3,
+            "total_exec_ms": 144.428,
+            "mean_exec_ms": 48.143,
+            "rows": 0,
+            "shared_blks_hit": 41949,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT order_id, customer_id, order_date, total_amount FROM orders WHERE order_status = $1 AND order"
+          },
+          {
+            "queryid": "7821139258918537179",
+            "calls": 3,
+            "total_exec_ms": 140.541,
+            "mean_exec_ms": 46.847,
+            "rows": 300,
+            "shared_blks_hit": 41547,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT order_id, customer_id, order_date, total_amount FROM orders WHERE order_status = $1 AND order"
+          },
+          {
+            "queryid": "3283864849421071609",
+            "calls": 3,
+            "total_exec_ms": 67.469,
+            "mean_exec_ms": 22.49,
+            "rows": 0,
+            "shared_blks_hit": 10944,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT c.customer_id, c.full_name, COUNT(o.order_id) AS order_cnt, SUM(o.total_amount) AS lifetime_s"
+          },
+          {
+            "queryid": "5700467351239851244",
+            "calls": 3,
+            "total_exec_ms": 61.481,
+            "mean_exec_ms": 20.494,
+            "rows": 75,
+            "shared_blks_hit": 10194,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT c.customer_id, c.full_name, COUNT(o.order_id) AS order_cnt, SUM(o.total_amount) AS lifetime_s"
+          },
+          {
+            "queryid": "6115738803058280041",
+            "calls": 3,
+            "total_exec_ms": 3.517,
+            "mean_exec_ms": 1.172,
+            "rows": 0,
+            "shared_blks_hit": 348,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT customer_id, full_name, email, segment FROM customers WHERE email = $1"
+          },
+          {
+            "queryid": "-2761001626806327565",
+            "calls": 1,
+            "total_exec_ms": 1.422,
+            "mean_exec_ms": 1.422,
+            "rows": 1,
+            "shared_blks_hit": 250,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "SELECT COALESCE(json_agg(t), $1::json) FROM ( SELECT relname, seq_scan, seq_tup_read, idx_scan, idx_tup_fetch, n_live_tup, n_dead_tup, pg_to"
+          },
+          {
+            "queryid": "1852087220203776907",
+            "calls": 1,
+            "total_exec_ms": 0.412,
+            "mean_exec_ms": 0.412,
+            "rows": 1,
+            "shared_blks_hit": 0,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "SELECT pg_stat_statements_reset()"
+          },
+          {
+            "queryid": "7543423391756699266",
+            "calls": 3,
+            "total_exec_ms": 0.333,
+            "mean_exec_ms": 0.111,
+            "rows": 3,
+            "shared_blks_hit": 12,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT customer_id, full_name, email, segment FROM customers WHERE email = $1"
+          },
+          {
+            "queryid": "5827696473711762202",
+            "calls": 1,
+            "total_exec_ms": 0.204,
+            "mean_exec_ms": 0.204,
+            "rows": 1,
+            "shared_blks_hit": 4,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "SELECT COALESCE(json_agg(t), $1::json) FROM ( SELECT datname, xact_commit, xact_rollback, blks_read, blks_hit, ROUND($2 * blks_hit / NULLIF("
+          }
+        ]
+      }
+    },
+    {
+      "run": 3,
+      "wall_seconds": 71.07,
+      "pgbench": {
+        "transactions_processed": 5939,
+        "tps": 98.910305,
+        "latency_avg_ms": 101.102,
+        "latency_p50_ms": 94.061,
+        "latency_p95_ms": 143.258,
+        "latency_p99_ms": 168.071,
+        "logged_tx_samples": 5939
+      },
+      "custom_queries": [
+        {
+          "query_id": "Q1_status_date_filter",
+          "repeats": 3,
+          "top_node_type": "Limit",
+          "mean_exec_ms": 46.943,
+          "p95_exec_ms": 52.079,
+          "min_exec_ms": 42.819,
+          "max_exec_ms": 52.847,
+          "avg_shared_blks_hit": 13849.0,
+          "avg_shared_blks_read": 0.0,
+          "avg_temp_blks_written": 0.0
+        },
+        {
+          "query_id": "Q2_priority_cancelled_agg",
+          "repeats": 3,
+          "top_node_type": "Aggregate",
+          "mean_exec_ms": 49.861,
+          "p95_exec_ms": 53.147,
+          "min_exec_ms": 46.204,
+          "max_exec_ms": 53.511,
+          "avg_shared_blks_hit": 13775.0,
+          "avg_shared_blks_read": 0.0,
+          "avg_temp_blks_written": 0.0
+        },
+        {
+          "query_id": "Q3_region_segment_join",
+          "repeats": 3,
+          "top_node_type": "Sort",
+          "mean_exec_ms": 130.022,
+          "p95_exec_ms": 131.357,
+          "min_exec_ms": 128.851,
+          "max_exec_ms": 131.545,
+          "avg_shared_blks_hit": 15178.0,
+          "avg_shared_blks_read": 0.0,
+          "avg_temp_blks_written": 0.0
+        },
+        {
+          "query_id": "Q4_customer_email_lookup",
+          "repeats": 3,
+          "top_node_type": "Index Scan",
+          "mean_exec_ms": 0.178,
+          "p95_exec_ms": 0.245,
+          "min_exec_ms": 0.138,
+          "max_exec_ms": 0.257,
+          "avg_shared_blks_hit": 4.0,
+          "avg_shared_blks_read": 0.0,
+          "avg_temp_blks_written": 0.0
+        },
+        {
+          "query_id": "Q5_region_top_orders_sort",
+          "repeats": 3,
+          "top_node_type": "Limit",
+          "mean_exec_ms": 69.122,
+          "p95_exec_ms": 73.872,
+          "min_exec_ms": 65.928,
+          "max_exec_ms": 74.66,
+          "avg_shared_blks_hit": 13863.0,
+          "avg_shared_blks_read": 0.0,
+          "avg_temp_blks_written": 0.0
+        },
+        {
+          "query_id": "Q6_vip_top_spenders",
+          "repeats": 3,
+          "top_node_type": "Limit",
+          "mean_exec_ms": 19.361,
+          "p95_exec_ms": 19.775,
+          "min_exec_ms": 18.946,
+          "max_exec_ms": 19.827,
+          "avg_shared_blks_hit": 3398.0,
+          "avg_shared_blks_read": 0.0,
+          "avg_temp_blks_written": 0.0
+        }
+      ],
+      "db_stats": {
+        "database": {
+          "datname": "tuning_lab",
+          "xact_commit": 29045,
+          "xact_rollback": 0,
+          "blks_read": 31,
+          "blks_hit": 83488359,
+          "cache_hit_ratio_pct": 100.0,
+          "temp_files": 0,
+          "temp_bytes": 0,
+          "deadlocks": 0,
+          "blk_read_time": 41.104,
+          "blk_write_time": 0
+        },
+        "tables": [
+          {
+            "relname": "customers",
+            "seq_scan": 12,
+            "seq_tup_read": 240000,
+            "idx_scan": 11893,
+            "idx_tup_fetch": 11893,
+            "n_live_tup": 20000,
+            "n_dead_tup": 1540,
+            "total_bytes": 6922240
+          },
+          {
+            "relname": "orders",
+            "seq_scan": 11531,
+            "seq_tup_read": 2975500000,
+            "idx_scan": 6275,
+            "idx_tup_fetch": 156983,
+            "n_live_tup": 0,
+            "n_dead_tup": 0,
+            "total_bytes": 127975424
+          },
+          {
+            "relname": "pgbench_accounts",
+            "seq_scan": 0,
+            "seq_tup_read": 0,
+            "idx_scan": 0,
+            "idx_tup_fetch": 0,
+            "n_live_tup": 0,
+            "n_dead_tup": 0,
+            "total_bytes": 786120704
+          },
+          {
+            "relname": "pgbench_branches",
+            "seq_scan": 0,
+            "seq_tup_read": 0,
+            "idx_scan": 0,
+            "idx_tup_fetch": 0,
+            "n_live_tup": 0,
+            "n_dead_tup": 0,
+            "total_bytes": 57344
+          },
+          {
+            "relname": "pgbench_history",
+            "seq_scan": 0,
+            "seq_tup_read": 0,
+            "idx_scan": null,
+            "idx_tup_fetch": null,
+            "n_live_tup": 0,
+            "n_dead_tup": 0,
+            "total_bytes": 958464
+          },
+          {
+            "relname": "pgbench_tellers",
+            "seq_scan": 0,
+            "seq_tup_read": 0,
+            "idx_scan": 0,
+            "idx_tup_fetch": 0,
+            "n_live_tup": 0,
+            "n_dead_tup": 0,
+            "total_bytes": 139264
+          }
+        ],
+        "top_statements": [
+          {
+            "queryid": "2813641803418378521",
+            "calls": 5939,
+            "total_exec_ms": 560892.85,
+            "mean_exec_ms": 94.442,
+            "rows": 148475,
+            "shared_blks_hit": 82015297,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "SELECT order_id, customer_id, total_amount FROM orders WHERE order_status = $1 AND order_date >= TIMESTAMPTZ $2 ORDER BY order_date DESC LIM"
+          },
+          {
+            "queryid": "-8984452581384521298",
+            "calls": 5939,
+            "total_exec_ms": 1048.255,
+            "mean_exec_ms": 0.177,
+            "rows": 5939,
+            "shared_blks_hit": 184670,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "SELECT c.customer_id, c.segment, COUNT(o.order_id) AS order_cnt, COALESCE(SUM(o.total_amount), $1) AS total_spent FROM customers c LEFT JOIN"
+          },
+          {
+            "queryid": "330351467214470255",
+            "calls": 5939,
+            "total_exec_ms": 664.425,
+            "mean_exec_ms": 0.112,
+            "rows": 5939,
+            "shared_blks_hit": 36100,
+            "shared_blks_read": 31,
+            "temp_blks_written": 0,
+            "query_snippet": "UPDATE customers SET loyalty_points = loyalty_points + $1 WHERE customer_id = $2"
+          },
+          {
+            "queryid": "5050639621342090166",
+            "calls": 3,
+            "total_exec_ms": 396.165,
+            "mean_exec_ms": 132.055,
+            "rows": 0,
+            "shared_blks_hit": 46560,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT c.region, c.segment, COUNT(o.order_id) AS orders_cnt, ROUND(AVG(o.total_amount), $1) AS avg_o"
+          },
+          {
+            "queryid": "-434439757983098838",
+            "calls": 3,
+            "total_exec_ms": 389.169,
+            "mean_exec_ms": 129.723,
+            "rows": 60,
+            "shared_blks_hit": 45534,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT c.region, c.segment, COUNT(o.order_id) AS orders_cnt, ROUND(AVG(o.total_amount), $1) AS avg_o"
+          },
+          {
+            "queryid": "-5919966743966456919",
+            "calls": 3,
+            "total_exec_ms": 210.493,
+            "mean_exec_ms": 70.164,
+            "rows": 0,
+            "shared_blks_hit": 42006,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT order_id, customer_id, total_amount, order_date FROM orders WHERE shipping_region = $1 ORDER "
+          },
+          {
+            "queryid": "8137100896488119763",
+            "calls": 3,
+            "total_exec_ms": 206.985,
+            "mean_exec_ms": 68.995,
+            "rows": 750,
+            "shared_blks_hit": 41589,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT order_id, customer_id, total_amount, order_date FROM orders WHERE shipping_region = $1 ORDER "
+          },
+          {
+            "queryid": "7725766260012079002",
+            "calls": 3,
+            "total_exec_ms": 152.531,
+            "mean_exec_ms": 50.844,
+            "rows": 0,
+            "shared_blks_hit": 41664,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT COUNT(*) AS cancelled_priority_cnt, COALESCE(SUM(total_amount), $1) AS cancelled_total FROM o"
+          },
+          {
+            "queryid": "2933339577665779295",
+            "calls": 3,
+            "total_exec_ms": 149.251,
+            "mean_exec_ms": 49.75,
+            "rows": 3,
+            "shared_blks_hit": 41325,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT COUNT(*) AS cancelled_priority_cnt, COALESCE(SUM(total_amount), $1) AS cancelled_total FROM o"
+          },
+          {
+            "queryid": "-333173146138785233",
+            "calls": 3,
+            "total_exec_ms": 144.03,
+            "mean_exec_ms": 48.01,
+            "rows": 0,
+            "shared_blks_hit": 41949,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT order_id, customer_id, order_date, total_amount FROM orders WHERE order_status = $1 AND order"
+          },
+          {
+            "queryid": "7821139258918537179",
+            "calls": 3,
+            "total_exec_ms": 140.525,
+            "mean_exec_ms": 46.842,
+            "rows": 300,
+            "shared_blks_hit": 41547,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT order_id, customer_id, order_date, total_amount FROM orders WHERE order_status = $1 AND order"
+          },
+          {
+            "queryid": "3283864849421071609",
+            "calls": 3,
+            "total_exec_ms": 63.26,
+            "mean_exec_ms": 21.087,
+            "rows": 0,
+            "shared_blks_hit": 10944,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT c.customer_id, c.full_name, COUNT(o.order_id) AS order_cnt, SUM(o.total_amount) AS lifetime_s"
+          },
+          {
+            "queryid": "5700467351239851244",
+            "calls": 3,
+            "total_exec_ms": 57.645,
+            "mean_exec_ms": 19.215,
+            "rows": 75,
+            "shared_blks_hit": 10194,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT c.customer_id, c.full_name, COUNT(o.order_id) AS order_cnt, SUM(o.total_amount) AS lifetime_s"
+          },
+          {
+            "queryid": "6115738803058280041",
+            "calls": 3,
+            "total_exec_ms": 3.125,
+            "mean_exec_ms": 1.042,
+            "rows": 0,
+            "shared_blks_hit": 348,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT customer_id, full_name, email, segment FROM customers WHERE email = $1"
+          },
+          {
+            "queryid": "-2761001626806327565",
+            "calls": 1,
+            "total_exec_ms": 1.335,
+            "mean_exec_ms": 1.335,
+            "rows": 1,
+            "shared_blks_hit": 250,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "SELECT COALESCE(json_agg(t), $1::json) FROM ( SELECT relname, seq_scan, seq_tup_read, idx_scan, idx_tup_fetch, n_live_tup, n_dead_tup, pg_to"
+          },
+          {
+            "queryid": "7543423391756699266",
+            "calls": 3,
+            "total_exec_ms": 0.334,
+            "mean_exec_ms": 0.111,
+            "rows": 3,
+            "shared_blks_hit": 12,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT customer_id, full_name, email, segment FROM customers WHERE email = $1"
+          },
+          {
+            "queryid": "1852087220203776907",
+            "calls": 1,
+            "total_exec_ms": 0.171,
+            "mean_exec_ms": 0.171,
+            "rows": 1,
+            "shared_blks_hit": 0,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "SELECT pg_stat_statements_reset()"
+          },
+          {
+            "queryid": "5827696473711762202",
+            "calls": 1,
+            "total_exec_ms": 0.15,
+            "mean_exec_ms": 0.15,
+            "rows": 1,
+            "shared_blks_hit": 4,
+            "shared_blks_read": 0,
+            "temp_blks_written": 0,
+            "query_snippet": "SELECT COALESCE(json_agg(t), $1::json) FROM ( SELECT datname, xact_commit, xact_rollback, blks_read, blks_hit, ROUND($2 * blks_hit / NULLIF("
+          }
+        ]
+      }
+    }
+  ]
+}
