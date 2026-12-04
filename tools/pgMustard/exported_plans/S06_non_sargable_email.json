@@ -1,0 +1,71 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Seq Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Relation Name": "customers",
+      "Schema": "public",
+      "Alias": "customers",
+      "Startup Cost": 0.0,
+      "Total Cost": 813.0,
+      "Plan Rows": 100,
+      "Plan Width": 65,
+      "Actual Startup Time": 24.834,
+      "Actual Total Time": 25.302,
+      "Actual Rows": 1,
+      "Actual Loops": 1,
+      "Output": [
+        "customer_id",
+        "full_name",
+        "email",
+        "segment"
+      ],
+      "Filter": "(lower((customers.email)::text) = 'customer12345@tuninglab-demo.example'::text)",
+      "Rows Removed by Filter": 19999,
+      "Shared Hit Blocks": 513,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0,
+      "Shared Written Blocks": 0,
+      "Local Hit Blocks": 0,
+      "Local Read Blocks": 0,
+      "Local Dirtied Blocks": 0,
+      "Local Written Blocks": 0,
+      "Temp Read Blocks": 0,
+      "Temp Written Blocks": 0,
+      "Shared I/O Read Time": 0.0,
+      "Shared I/O Write Time": 0.0,
+      "Local I/O Read Time": 0.0,
+      "Local I/O Write Time": 0.0,
+      "Temp I/O Read Time": 0.0,
+      "Temp I/O Write Time": 0.0
+    },
+    "Settings": {
+      "effective_cache_size": "768MB",
+      "random_page_cost": "1.1",
+      "effective_io_concurrency": "200"
+    },
+    "Query Identifier": -6491768440120488092,
+    "Planning": {
+      "Shared Hit Blocks": 99,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0,
+      "Shared Written Blocks": 0,
+      "Local Hit Blocks": 0,
+      "Local Read Blocks": 0,
+      "Local Dirtied Blocks": 0,
+      "Local Written Blocks": 0,
+      "Temp Read Blocks": 0,
+      "Temp Written Blocks": 0,
+      "Shared I/O Read Time": 0.0,
+      "Shared I/O Write Time": 0.0,
+      "Local I/O Read Time": 0.0,
+      "Local I/O Write Time": 0.0,
+      "Temp I/O Read Time": 0.0,
+      "Temp I/O Write Time": 0.0
+    },
+    "Planning Time": 0.708,
+    "Triggers": [],
+    "Execution Time": 25.398
+  }
+]

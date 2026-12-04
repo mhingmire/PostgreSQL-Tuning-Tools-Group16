@@ -1,0 +1,9 @@
+scenario,condition,query_id,runs,mean_of_run_means_ms,stddev_across_runs_ms,median_all_samples_ms,p95_all_samples_ms,n_samples,cv_pct,temp_written_blocks,pg_temp_files_per_run,shared_hit,shared_read,rows_removed_by_filter,scan_nodes,sort_nodes
+S08,s08_before_workmem_256kB,S08_Q1_deep_offset_sort,3,711.435,13.295,700.316,742.361,15,1.87,47238,15.0,13879,0,0,Seq Scan(orders),external merge/Disk:31960kB
+S08,s08_before_workmem_256kB,S08_Q2_window_rank_sort,3,993.139,5.949,989.684,1002.314,15,0.6,2928,5.0,13784,0,287307,Seq Scan(orders),external merge/Disk:7624kB; top-N heapsort/Memory:39kB
+S08,s08_baseline_workmem_4MB,S08_Q1_deep_offset_sort,3,526.104,8.453,516.452,590.504,15,1.61,11680,15.0,13879,0,0,Seq Scan(orders),external merge/Disk:31664kB
+S08,s08_baseline_workmem_4MB,S08_Q2_window_rank_sort,3,905.473,3.297,905.341,914.06,15,0.36,952,5.0,13784,0,287307,Seq Scan(orders),external merge/Disk:7592kB; top-N heapsort/Memory:39kB
+S08,s08_after_workmem_32MB,S08_Q1_deep_offset_sort,3,676.588,25.209,663.843,745.889,15,3.73,11635,15.0,13879,0,0,Seq Scan(orders),external merge/Disk:31568kB
+S08,s08_after_workmem_32MB,S08_Q2_window_rank_sort,3,907.378,6.728,903.313,924.178,15,0.74,0,0.0,13784,0,287307,Seq Scan(orders),quicksort/Memory:15443kB; top-N heapsort/Memory:39kB
+S08,s08_after_v2_indexes_workmem_4MB,S08_Q1_deep_offset_sort,3,227.378,4.9,225.691,237.032,15,2.16,0,0.0,100899,0,0,Index Scan(idx_orders_amount_date),?/?:?kB
+S08,s08_after_v2_indexes_workmem_4MB,S08_Q2_window_rank_sort,3,316.383,2.136,315.04,324.283,15,0.68,0,0.0,3578,0,287307,Index Only Scan(idx_orders_region_amount_id),top-N heapsort/Memory:39kB

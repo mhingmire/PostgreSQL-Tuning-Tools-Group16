@@ -1,0 +1,4 @@
+label,run,tps,latency_avg_ms,latency_p50_ms,latency_p95_ms,latency_p99_ms,blks_hit,blks_read,cache_hit_ratio_pct,temp_files,temp_bytes,wall_seconds
+exp1_s01_before,1,83.293771,120.057,113.659,180.419,228.552,70135352,242446,99.6555,0,0,70.501
+exp1_s01_before,2,94.292636,106.053,99.645,151.55,177.946,79624512,76,99.9999,0,0,71.627
+exp1_s01_before,3,98.910305,101.102,94.061,143.258,168.071,83488359,31,100.0,0,0,71.07
