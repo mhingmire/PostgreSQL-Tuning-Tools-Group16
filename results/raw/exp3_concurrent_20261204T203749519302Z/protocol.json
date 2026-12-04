@@ -1,0 +1,45 @@
+{
+  "parameters": {
+    "runs": 3,
+    "clients": 10,
+    "threads": 2,
+    "duration": 60,
+    "warmup": 5,
+    "container": "tuning_lab_pg17",
+    "user": "projectuser",
+    "database": "tuning_lab"
+  },
+  "cases": {
+    "S05_memory": {
+      "queries": [
+        "SELECT c.region, o.order_status, COUNT(*) AS cnt, SUM(o.total_amount) AS revenue\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.region, o.order_status\nORDER BY revenue DESC",
+        "SELECT c.region, o.order_status, COUNT(*) AS cnt, SUM(o.total_amount) AS revenue\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.region, o.order_status\nORDER BY revenue DESC"
+      ],
+      "work_mem": [
+        "256kB",
+        "4MB"
+      ]
+    },
+    "S06_year": {
+      "queries": [
+        "SELECT order_id, customer_id, order_date, total_amount\nFROM orders\nWHERE EXTRACT(YEAR FROM order_date) = 2024\n  AND shipping_region = 'WEST'\nORDER BY total_amount DESC\nLIMIT 50",
+        "SELECT order_id, customer_id, order_date, total_amount\nFROM orders\nWHERE order_date >= TIMESTAMPTZ '2024-01-01 00:00:00+00' AND order_date < TIMESTAMPTZ '2025-01-01 00:00:00+00'\n  AND shipping_region = 'WEST'\nORDER BY total_amount DESC\nLIMIT 50"
+      ],
+      "work_mem": [
+        "4MB",
+        "4MB"
+      ]
+    },
+    "S07_cast_join": {
+      "queries": [
+        "SELECT\n    c.customer_id,\n    c.segment,\n    COUNT(o.order_id) AS total_orders,\n    SUM(o.total_amount) AS total_spent\nFROM customers c\nJOIN orders o ON c.customer_id::TEXT = o.customer_id::TEXT\nWHERE c.segment = 'VIP'\n  AND o.order_status = 'DELIVERED'\nGROUP BY c.customer_id, c.segment\nORDER BY total_spent DESC\nLIMIT 50",
+        "SELECT\n    c.customer_id,\n    c.segment,\n    COUNT(o.order_id) AS total_orders,\n    SUM(o.total_amount) AS total_spent\nFROM customers c\nJOIN orders o ON c.customer_id = o.customer_id\nWHERE c.segment = 'VIP'\n  AND o.order_status = 'DELIVERED'\nGROUP BY c.customer_id, c.segment\nORDER BY total_spent DESC\nLIMIT 50"
+      ],
+      "work_mem": [
+        "512kB",
+        "512kB"
+      ]
+    }
+  },
+  "notes": "One read-only query per transaction. Session-only PGOPTIONS. Alternating order. No shared configuration changes."
+}

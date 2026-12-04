@@ -1,0 +1,43 @@
+{
+  "runs": 3,
+  "cases": {
+    "S05_memory": [
+      "SELECT c.region, o.order_status, COUNT(*) AS cnt, SUM(o.total_amount) AS revenue\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.region, o.order_status\nORDER BY revenue DESC",
+      "SELECT c.region, o.order_status, COUNT(*) AS cnt, SUM(o.total_amount) AS revenue\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.region, o.order_status\nORDER BY revenue DESC",
+      "SET LOCAL work_mem = '256kB';",
+      "SET LOCAL work_mem = '4MB';"
+    ],
+    "S05_planner_cost": [
+      "SELECT c.region, o.order_status, COUNT(*) AS cnt, SUM(o.total_amount) AS revenue\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.region, o.order_status\nORDER BY revenue DESC",
+      "SELECT c.region, o.order_status, COUNT(*) AS cnt, SUM(o.total_amount) AS revenue\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nGROUP BY c.region, o.order_status\nORDER BY revenue DESC",
+      "SET LOCAL random_page_cost = 4.0;",
+      "SET LOCAL random_page_cost = 1.1;"
+    ],
+    "S06_email": [
+      "SELECT customer_id, full_name, email, segment\nFROM customers\nWHERE LOWER(email) = 'customer12345@tuninglab-demo.example'",
+      "SELECT customer_id, full_name, email, segment\nFROM customers\nWHERE LOWER(email) = 'customer12345@tuninglab-demo.example'",
+      "",
+      "CREATE INDEX idx_p3_exp3_lower_email ON customers (LOWER(email));"
+    ],
+    "S06_year": [
+      "SELECT order_id, customer_id, order_date, total_amount\nFROM orders\nWHERE EXTRACT(YEAR FROM order_date) = 2024\n  AND shipping_region = 'WEST'\nORDER BY total_amount DESC\nLIMIT 50",
+      "SELECT order_id, customer_id, order_date, total_amount\nFROM orders\nWHERE order_date >= TIMESTAMPTZ '2024-01-01 00:00:00+00' AND order_date < TIMESTAMPTZ '2025-01-01 00:00:00+00'\n  AND shipping_region = 'WEST'\nORDER BY total_amount DESC\nLIMIT 50",
+      "",
+      ""
+    ],
+    "S07_cast_join": [
+      "SELECT\n    c.customer_id,\n    c.segment,\n    COUNT(o.order_id) AS total_orders,\n    SUM(o.total_amount) AS total_spent\nFROM customers c\nJOIN orders o ON c.customer_id::TEXT = o.customer_id::TEXT\nWHERE c.segment = 'VIP'\n  AND o.order_status = 'DELIVERED'\nGROUP BY c.customer_id, c.segment\nORDER BY total_spent DESC\nLIMIT 50",
+      "SELECT\n    c.customer_id,\n    c.segment,\n    COUNT(o.order_id) AS total_orders,\n    SUM(o.total_amount) AS total_spent\nFROM customers c\nJOIN orders o ON c.customer_id = o.customer_id\nWHERE c.segment = 'VIP'\n  AND o.order_status = 'DELIVERED'\nGROUP BY c.customer_id, c.segment\nORDER BY total_spent DESC\nLIMIT 50",
+      "SET LOCAL work_mem = '512kB';",
+      "SET LOCAL work_mem = '512kB';"
+    ],
+    "S07_hash_memory": [
+      "SELECT\n    c.region,\n    o.payment_method,\n    COUNT(*) AS order_cnt,\n    AVG(o.total_amount) AS avg_amount\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nWHERE o.order_date >= TIMESTAMPTZ '2024-01-01 00:00:00+00'\nGROUP BY c.region, o.payment_method\nORDER BY order_cnt DESC",
+      "SELECT\n    c.region,\n    o.payment_method,\n    COUNT(*) AS order_cnt,\n    AVG(o.total_amount) AS avg_amount\nFROM customers c\nJOIN orders o ON o.customer_id = c.customer_id\nWHERE o.order_date >= TIMESTAMPTZ '2024-01-01 00:00:00+00'\nGROUP BY c.region, o.payment_method\nORDER BY order_cnt DESC",
+      "SET LOCAL work_mem = '512kB';",
+      "SET LOCAL work_mem = '4MB';"
+    ]
+  },
+  "timezone": "UTC",
+  "warmups_per_measurement": 1
+}

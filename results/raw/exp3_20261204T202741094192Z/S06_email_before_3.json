@@ -1,0 +1,63 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Seq Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Relation Name": "customers",
+      "Alias": "customers",
+      "Startup Cost": 0.0,
+      "Total Cost": 730.0,
+      "Plan Rows": 100,
+      "Plan Width": 65,
+      "Actual Startup Time": 4.877,
+      "Actual Total Time": 8.204,
+      "Actual Rows": 1,
+      "Actual Loops": 1,
+      "Filter": "(lower((email)::text) = 'customer12345@tuninglab-demo.example'::text)",
+      "Rows Removed by Filter": 19999,
+      "Shared Hit Blocks": 430,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0,
+      "Shared Written Blocks": 0,
+      "Local Hit Blocks": 0,
+      "Local Read Blocks": 0,
+      "Local Dirtied Blocks": 0,
+      "Local Written Blocks": 0,
+      "Temp Read Blocks": 0,
+      "Temp Written Blocks": 0,
+      "Shared I/O Read Time": 0.0,
+      "Shared I/O Write Time": 0.0,
+      "Local I/O Read Time": 0.0,
+      "Local I/O Write Time": 0.0,
+      "Temp I/O Read Time": 0.0,
+      "Temp I/O Write Time": 0.0
+    },
+    "Settings": {
+      "effective_cache_size": "768MB",
+      "random_page_cost": "1.1",
+      "effective_io_concurrency": "200"
+    },
+    "Planning": {
+      "Shared Hit Blocks": 0,
+      "Shared Read Blocks": 0,
+      "Shared Dirtied Blocks": 0,
+      "Shared Written Blocks": 0,
+      "Local Hit Blocks": 0,
+      "Local Read Blocks": 0,
+      "Local Dirtied Blocks": 0,
+      "Local Written Blocks": 0,
+      "Temp Read Blocks": 0,
+      "Temp Written Blocks": 0,
+      "Shared I/O Read Time": 0.0,
+      "Shared I/O Write Time": 0.0,
+      "Local I/O Read Time": 0.0,
+      "Local I/O Write Time": 0.0,
+      "Temp I/O Read Time": 0.0,
+      "Temp I/O Write Time": 0.0
+    },
+    "Planning Time": 0.05,
+    "Triggers": [],
+    "Execution Time": 8.226
+  }
+]

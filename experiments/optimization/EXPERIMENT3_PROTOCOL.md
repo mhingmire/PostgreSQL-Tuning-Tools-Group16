@@ -1,0 +1,7 @@
+# P3 Experiment 3 — query-level protocol
+
+Run from the repository root with the local Docker PostgreSQL container running:
+
+`python experiments/optimization/run_experiment3.py --runs 3 --include-s08`
+
+The repository T-18 uses S05–S07; S08 is optional independent replication because P1 already measured it and the P3 narrative assigns sorting to P3. Confirm ownership before reporting. S05 isolates work_mem and random_page_cost separately; it does not reproduce the full ALTER SYSTEM poor-configuration scenario or measure checkpoint overhead. S06 tests the official LOWER(email) query with a temporary transactional expression index and the official year predicate with a UTC date-range rewrite. S07 tests the official cast join with integer equality and the second join with different working memory. S08 uses both official probes with 256kB vs 64MB. All tests use one warm-up plus one measured EXPLAIN ANALYZE per condition per repetition, alternate order and retain every measured JSON plan. No global configuration is changed; transactions roll back, including the temporary index. Do not run other database workloads concurrently. Index creation is outside measured query execution and its cost/write overhead is not assessed. Verify initial settings and indexes, query result equivalence and measured plans before interpreting results. This query-level runner does not measure concurrent TPS or p95 latency; use the shared workload harness for a separate matched concurrent experiment. No results are supplied until live execution.
