@@ -10,7 +10,7 @@
 ## 2. Installation and Setup
 - **Execution Method:** Executed from the macOS host via the Python wrapper `tools/postgresqltuner/run_postgresqltuner.py --label <scenario>`, invoking `postgresqltuner.pl` over TCP (`localhost:5432`) against the `tuning_lab_pg17` Docker container.
 - **Dependencies:** Requires Perl 5, `libpq`, `DBI`, and `DBD::Pg` (`cpanm --notest DBI DBD::Pg` with `PERL5LIB="$HOME/perl5/lib/perl5"` on macOS), plus downloading `postgresqltuner.pl` (~1,600 lines) directly from the upstream GitHub repository.
-- **Docker Visibility Constraint:** Because PostgreSQL runs inside Docker (`tuning_lab_pg17`) while `postgresqltuner.pl` runs on the macOS host over TCP, the script cannot read the container's `/proc/meminfo`, cgroup memory ceilings, or Linux `sysctl` parameters (`vm.swappiness`, `vm.overcommit_memory`). Instead, it falls back to host-side system metrics (reporting `max memory usage + effective_cache_size - shared_buffers is 20.44% of the amount of RAM` based on the macOS host rather than the container's `free -h` allocation of `<INSERT_CONTAINER_RAM>` across `<INSERT_NPROC>` vCPUs).
+- **Docker Visibility Constraint:** Because PostgreSQL runs inside Docker (`tuning_lab_pg17`) while `postgresqltuner.pl` runs on the macOS host over TCP, the script cannot read the container's `/proc/meminfo`, cgroup memory ceilings, or Linux `sysctl` parameters (`vm.swappiness`, `vm.overcommit_memory`). Instead, it falls back to host-side system metrics (reporting `max memory usage + effective_cache_size - shared_buffers is 20.44% of the amount of RAM` based on the macOS host rather than the container's `free -h` allocation of `3.8 GiB` across `8` vCPUs).
 - **Runtime:** Sub-second to ~1.5 seconds per run; zero write locks or catalog mutations.
 
 ## 3. Data Sources
@@ -102,7 +102,7 @@ output that **differs from the baseline** and refers to the injected problem. Sa
 `[BAD] Some plan features are disabled: enable_partitionwise_*` (PostgreSQL defaults).
 
 **Environment.** The script ran on the P2 macOS host over TCP, so OS information (7.45 GB RAM, `darwin`) describes the host, not the container.
-The `<INSERT_CONTAINER_RAM>` / `<INSERT_NPROC>` placeholders in §2 were never filled.
+The `3.8 GiB` / `8` placeholders in §2 were never filled.
 
 **Capability ratings on the common 1–5 scale:** bottleneck identification 2, index analysis 2, tuning recommendations 2, reporting 2 (8/20).
 

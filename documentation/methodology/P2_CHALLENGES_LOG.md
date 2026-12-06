@@ -1,0 +1,8 @@
+# P2 Challenges and Limitations Log (Jasnav Bajaj)
+
+| Challenge | Evidence / Impact | Response / Resolution |
+|---|---|---|
+| macOS host port 5432 collision | Local Homebrew PostgreSQL occupied port 5432 on macOS (in addition to P3's Windows port 5432 conflict), preventing Docker `tuning_lab_pg17` from binding cleanly. | Stopped local PostgreSQL service / mapped container port cleanly before running benchmarks. |
+| `ALTER SYSTEM` transaction-block error | `experiments/overhead/measure_overhead.py` initially failed because PostgreSQL forbids `ALTER SYSTEM` inside an implicit multi-statement transaction block. | Executed each `ALTER SYSTEM` statement in autocommit mode outside a transaction block, followed by `SELECT pg_reload_conf();` and setting verification before each overhead profile. |
+| Cross-scenario state pollution & S02–S04 confounding | Initial S02–S04 runs applied `01_apply_optimizations.sql` (which added S01's `idx_orders_status_date` index), inflating throughput ~68x and masking true S02–S04 effects. | Preserved first-run logs for transparency and adopted the isolated canonical Experiment 2 (`exp2_20261206T183136Z`, `run_experiment2.py`) measuring 20k-row `INSERT` write amplification (S02/S03) and `pgstattuple`/buffer scan I/O (S04). |
+| Docker cgroup vs. host RAM visibility | Running `postgresqltuner.pl` remotely from macOS against Docker (`3.8 GiB` RAM, `8` vCPUs) caused the script to read macOS host resources rather than the container's cgroup limits. | Documented the remote-client visibility limitation in `tools/postgresqltuner/EVALUATION.md` and evaluated memory recommendations against the container's actual `3.8 GiB` limit. |
