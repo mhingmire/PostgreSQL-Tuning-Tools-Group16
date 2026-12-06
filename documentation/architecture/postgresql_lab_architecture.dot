@@ -1,0 +1,11 @@
+digraph G { rankdir=TB; label="PostgreSQL 17 tuning lab: architecture and evidence paths"; graph [bgcolor="white", pad=.25, nodesep=.35, ranksep=.55, fontname="DejaVu Sans", fontsize=18, labelloc=t]; node [shape=box, style="rounded,filled", fillcolor="#eef4fa", color="#54718c", fontname="DejaVu Sans", fontsize=12, margin=".18,.12"]; edge [color="#526779", fontname="DejaVu Sans", fontsize=10]; workload [label="Python benchmark harness / pgbench
+Scenario setup, probe and restore scripts"]; gui [label="dbForge Studio
+Windows desktop"]; tuner [label="postgresqltuner
+Perl diagnostic client (planned evaluation)"]; subgraph cluster_pg {label="Docker container: tuning_lab_pg17"; color="#8aa4ba"; pg [label="PostgreSQL 17 | tuning_lab
+Parser → planner → executor",fillcolor="#d8e9f6"]; stats [label="Statistics views and extensions
+pg_stat_statements / pgstattuple / pg_buffercache"]; storage [label="pgdata persistent volume
+Tables, indexes, WAL and server logs"]; pg -> stats [label="counters"]; pg -> storage [label="read / write"]; } workload -> pg [label="SQL / pgbench"]; gui -> pg [label="TCP 5433 → 5432",dir=both]; tuner -> pg [label="TCP catalog SQL",dir=both]; logs [label="pgBadger
+Offline log analysis"]; plans [label="JSON EXPLAIN plans
+Export script"]; mustard [label="pgMustard
+Browser-based review"]; evidence [label="Repository evidence
+Raw plans / CSV / JSON / HTML / screenshots",fillcolor="#e2efe6"]; storage -> logs [label="copied logs"]; pg -> plans [label="EXPLAIN ANALYZE"]; plans -> mustard [label="manual submission"]; {rank=same; logs; mustard;} logs -> evidence; mustard -> evidence; gui -> evidence [constraint=false]; tuner -> evidence [constraint=false]; workload -> evidence [constraint=false]; }
