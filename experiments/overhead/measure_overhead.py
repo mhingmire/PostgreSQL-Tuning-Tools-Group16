@@ -68,6 +68,42 @@ SELECT pg_reload_conf();
 """
 
 
+def run_interleaved(args, container: str, user: str, db: str, out_raw: Path) -> list[dict]:
+    """Rotate profile order each run; record every run so spread can be reported."""
+    per_profile = {p["name"]: [] for p in PROFILES}
+    n = len(PROFILES)
+    for r in range(1, args.runs + 1):
+        order = PROFILES[(r - 1) % n:] + PROFILES[:(r - 1) % n]
+        for profile in order:
+            print(f"=== Run {r}: profile {profile['name']} ===")
+            for stmt in profile["sql"]:
+                run_psql_exec(container, user, db, stmt)
+            profile_dir = out_raw / profile["name"]
+            profile_dir.mkdir(parents=True, exist_ok=True)
+            reset_pg_stats(container, user, db)
+            metrics = run_pgbench_iteration(
+                container=container, user=user, db=db, clients=args.clients,
+                threads=args.threads, duration=args.duration, workload_mode="custom_orders",
+                raw_dir=profile_dir, run_idx=r,
+            )
+            per_profile[profile["name"]].append(metrics)
+            print(f"    TPS={metrics['tps']:.2f}  avg={metrics['latency_avg_ms']:.2f} ms  "
+                  f"p95={metrics['latency_p95_ms']:.2f} ms")
+    rows = []
+    for name, runs in per_profile.items():
+        tps = [m["tps"] for m in runs]
+        mean = sum(tps) / len(tps)
+        sd = (sum((t - mean) ** 2 for t in tps) / (len(tps) - 1)) ** 0.5 if len(tps) > 1 else 0.0
+        rows.append({
+            "profile": name, "runs": len(runs), "order": "interleaved",
+            "tps_mean": round(mean, 3), "tps_stddev": round(sd, 3),
+            "tps_runs": " / ".join(f"{t:.2f}" for t in tps),
+            "latency_avg_ms_mean": round(sum(m["latency_avg_ms"] for m in runs) / len(runs), 3),
+            "latency_p95_ms_mean": round(sum(m["latency_p95_ms"] for m in runs) / len(runs), 3),
+        })
+    return rows
+
+
 def main() -> int:
     load_dotenv(REPO_ROOT / ".env")
     parser = argparse.ArgumentParser(description="Measure PostgreSQL monitoring/logging overhead.")
@@ -75,6 +111,9 @@ def main() -> int:
     parser.add_argument("--duration", type=int, default=20)
     parser.add_argument("--clients", type=int, default=int(os.getenv("PGBENCH_CLIENTS", "10")))
     parser.add_argument("--threads", type=int, default=int(os.getenv("PGBENCH_THREADS", "2")))
+    parser.add_argument("--interleave", action="store_true",
+                        help="Run order run1:[A,B,C], run2:[B,C,A], run3:[C,A,B] so drift over time "
+                             "is spread across profiles instead of penalising the last one.")
     args = parser.parse_args()
 
     container = os.getenv("POSTGRES_CONTAINER", "tuning_lab_pg17")
@@ -89,7 +128,9 @@ def main() -> int:
 
     summary_rows = []
     try:
-        for profile in PROFILES:
+        if args.interleave:
+            summary_rows = run_interleaved(args, container, user, db, out_raw)
+        for profile in ([] if args.interleave else PROFILES):
             print(f"=== Measuring profile: {profile['name']} ===")
             for stmt in profile["sql"]:
                 run_psql_exec(container, user, db, stmt)

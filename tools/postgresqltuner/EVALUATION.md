@@ -1,6 +1,6 @@
 # Tool Evaluation: postgresqltuner
 
-- **Evaluators:** Jasnav Bajaj (P2), cross-reviewed by Mrida Hingmire (P1) & Atika Hussain (P3)
+- **Evaluators:** Jasnav Bajaj (P2); cross-reviewed against the raw reports by P1 on 2026-12-06 (§13)
 - **Tool Category:** Open-Source Perl Diagnostic & Configuration Audit Script
 - **Official Project:** https://github.com/jfcoz/postgresqltuner
 
@@ -42,7 +42,8 @@
 | S08 (Sorting & temp files) | Partial | Flags temp-file generation / low `work_mem` at the database level when temp bytes accumulate in `pg_stat_database`, without identifying the offending `ORDER BY` query | Detects the symptom (`temp_bytes` / small `work_mem`) globally rather than isolating the specific query. |
 
 ## 7. Ground-Truth Detection Score
-- **Score:** `10 / 16` *(Pending P1/P3 cross-review)*
+- **Score after cross-review: `4 / 16`** (S01 0, S02 1, S03 2, S04 0, S05 1, S06 0, S07 0, S08 0). See §13.
+- *Originally proposed:* `10 / 16`. That figure was the sum of the four capability ratings below (2+3+3+2, each out of 4), not the 0–2-per-scenario detection score used for the other three tools, so it was not comparable.
   - Bottleneck Identification: `2 / 4`
   - Index Analysis: `3 / 4`
   - Tuning Recommendations: `3 / 4`
@@ -74,3 +75,38 @@
 
 ## 12. Final Assessment
 `postgresqltuner` is an ideal **first-pass configuration and catalog hygiene scanner** (`10/16`): in under two seconds, it reliably catches duplicate indexes (`S02`), unused indexes (`S03`), table bloat (`S04`), and severely misconfigured memory/checkpoint settings (`S05`) with zero licensing cost. However, because it has no visibility into query execution plans or Docker container cgroup boundaries, it must be paired with plan-level (`pgMustard`) and log-level (`pgBadger`) tools to diagnose query-specific bottlenecks (`S01`, `S06`–`S08`).
+
+## 13. Cross-Review Against the Raw Reports (P1, 2026-12-06)
+Method: each scenario report in `reports/tool_reports/postgresqltuner_s0*.txt` was compared line by line with
+`postgresqltuner_baseline_*.txt` (ANSI colours stripped, run-dependent sizes/uptimes ignored). A scenario earns credit only for
+output that **differs from the baseline** and refers to the injected problem. Same rubric as the other tools
+(`experiments/tool_evaluations/ground_truth_matrix.md`): 2 = cause and correct fix, 1 = symptom only, 0 = nothing.
+
+| Scenario | New output versus baseline (verbatim) | Score | Note |
+|---|---|---:|---|
+| S01 | `[WARN] 1 indexes were not used since the last statistics run` | 0 | The same warning appears in S01 and S04–S08. It is an artefact of `pg_stat_reset()` in each setup script, not a missing-index finding. |
+| S02 | `[WARN] 3 indexes were not used…` + `[MEDIUM] …Please remove them if they are rarely or not used` | 1 | The duplicates are counted as *unused*; the tool has no duplicate check (no "duplicate"/"redundant" text, no index names anywhere in the output). Removal advice is right for the duplicates, but for the wrong reason. |
+| S03 | `[WARN] 4 indexes were not used…` + `[MEDIUM] …remove them` | 2 | Count rises by exactly the 3 injected indexes, with the correct remedy. Caveat: indexes are not named, so the DBA must still query `pg_stat_user_indexes`. |
+| S04 | nothing new; `[OK] autovacuum is activated` | 0 | No bloat or dead-tuple output at all (162,000 dead tuples present). It checks only the global autovacuum setting, so it reports OK while autovacuum is disabled on `orders`. |
+| S05 | `[WARN] effective_cache_size < shared_buffer. This is inadequate…` | 1 | One injected setting identified with the right fix. `work_mem` = 256 kB, `max_wal_size` = 96 MB and `checkpoint_timeout` = 60 s appear only as `[INFO]` arithmetic; the `maintenance_work_mem` warning is identical to the baseline. The injected `random_page_cost` = 4 is the default, so its warning *disappears*. |
+| S06, S07 | nothing new (S07: `work_mem` 512 kB as `[INFO]` only) | 0 | No query visibility, as stated in §11. |
+| S08 | nothing new (`work_mem` 256 kB as `[INFO]` only) | 0 | §6 says temp files are flagged "partially"; no temp-file or `work_mem` warning appears in the output. |
+| **Total** | | **4 / 16** | |
+
+**Corrections to §4 and §6.** The raw output does not support: "flagged duplicate B-tree indexes … by name" (S02),
+"flagged high dead-tuple / bloat ratio" (S04), "directly flagged every degraded parameter" (S05) or the S08 temp-file flag.
+
+**False alarms on the healthy baseline** (relevant to recommendation accuracy):
+`[BAD] wal_sync_method is fdatasync … DANGER!` with `[HIGH] set wal_sync_method to fsync_writethrough` (macOS advice; the server runs on Linux);
+`[BAD] log_min_duration_statement=0` (deliberate, for pgBadger); `[WARN] … random_page_cost` (1.1 is appropriate for SSDs; the tool itself says it cannot detect SSDs);
+`[BAD] Some plan features are disabled: enable_partitionwise_*` (PostgreSQL defaults).
+
+**Environment.** The script ran on the P2 macOS host over TCP, so OS information (7.45 GB RAM, `darwin`) describes the host, not the container.
+The `<INSERT_CONTAINER_RAM>` / `<INSERT_NPROC>` placeholders in §2 were never filled.
+
+**Capability ratings on the common 1–5 scale:** bottleneck identification 2, index analysis 2, tuning recommendations 2, reporting 2 (8/20).
+
+**Assessment.** postgresqltuner is the only one of the four tools that reported anything for S03, and the only one that flagged a
+configuration value with a concrete fix in S05. That makes it a useful, free, one-second first check. It is much narrower than its documentation
+and §4 suggest: no duplicate detection, no bloat check, most degraded settings not flagged, and several confident false alarms on a healthy server.
+

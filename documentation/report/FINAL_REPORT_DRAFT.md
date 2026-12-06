@@ -1,3 +1,5 @@
+> **Superseded (2026-12-06).** The submitted report is `documentation/report/latex/main.tex`. This file predates the postgresqltuner cross-review (4/16, not 10/16), the corrected Experiment 2 and the interleaved overhead run, so some numbers and claims here are out of date. Do not copy from it.
+
 # Evaluating PostgreSQL Performance-Tuning Tools Against Controlled Ground Truth
 
 **COMPSCI 4411/9538 – Group 16**

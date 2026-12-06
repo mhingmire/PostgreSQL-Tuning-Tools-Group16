@@ -1,0 +1,328 @@
+{
+  "meta": {
+    "stamp": "20261206T183136Z",
+    "runs": 3,
+    "reps": 5,
+    "server_version": "17.12 (Debian 17.12-1.pgdg13+1)",
+    "work_mem": "4MB",
+    "initial_orders_indexes": "orders_pkey, idx_orders_customer_id",
+    "insert_sql": "INSERT INTO orders (customer_id, order_status, order_date, total_amount, shipping_region, payment_method, priority_flag, notes) SELECT 1 + (g % 20000), 'PROCESSING', TIMESTAMPTZ '2026-01-01 00:00:00+00' + g * INTERVAL '1 second', 10 + (g % 900), (ARRAY['NORTH','SOUTH','EAST','WEST'])[1 + g % 4], (ARRAY['CARD','PAYPAL','BANK_TRANSFER'])[1 + g % 3], (g % 13 = 0), 'experiment 2 write probe' FROM generate_series(1, 20000) AS g",
+    "scan_sql": "SELECT COUNT(*), SUM(total_amount) FROM orders WHERE shipping_region = 'NORTH'",
+    "read_check_sql": "SELECT order_id, total_amount FROM orders WHERE customer_id = 12345",
+    "states": {
+      "S02_run1_before": {
+        "orders_heap_bytes": 110813184,
+        "orders_index_bytes": 23773184,
+        "customers_index_bytes": 3235840,
+        "orders_indexes": 4,
+        "dead_tuple_percent": 0,
+        "dead_tuple_count": 0,
+        "autovacuum_enabled": "default"
+      },
+      "S02_run1_after": {
+        "orders_heap_bytes": 110813184,
+        "orders_index_bytes": 16039936,
+        "customers_index_bytes": 3235840,
+        "orders_indexes": 2,
+        "dead_tuple_percent": 0,
+        "dead_tuple_count": 0,
+        "autovacuum_enabled": "default"
+      },
+      "S02_run2_before": {
+        "orders_heap_bytes": 110813184,
+        "orders_index_bytes": 23773184,
+        "customers_index_bytes": 3235840,
+        "orders_indexes": 4,
+        "dead_tuple_percent": 0,
+        "dead_tuple_count": 0,
+        "autovacuum_enabled": "default"
+      },
+      "S02_run2_after": {
+        "orders_heap_bytes": 110813184,
+        "orders_index_bytes": 16039936,
+        "customers_index_bytes": 3235840,
+        "orders_indexes": 2,
+        "dead_tuple_percent": 0,
+        "dead_tuple_count": 0,
+        "autovacuum_enabled": "default"
+      },
+      "S02_run3_before": {
+        "orders_heap_bytes": 110813184,
+        "orders_index_bytes": 23773184,
+        "customers_index_bytes": 3235840,
+        "orders_indexes": 4,
+        "dead_tuple_percent": 0,
+        "dead_tuple_count": 0,
+        "autovacuum_enabled": "default"
+      },
+      "S02_run3_after": {
+        "orders_heap_bytes": 110813184,
+        "orders_index_bytes": 16039936,
+        "customers_index_bytes": 3235840,
+        "orders_indexes": 2,
+        "dead_tuple_percent": 0,
+        "dead_tuple_count": 0,
+        "autovacuum_enabled": "default"
+      },
+      "S03_run1_before": {
+        "orders_heap_bytes": 110813184,
+        "orders_index_bytes": 23035904,
+        "customers_index_bytes": 3719168,
+        "orders_indexes": 4,
+        "dead_tuple_percent": 0,
+        "dead_tuple_count": 0,
+        "autovacuum_enabled": "default"
+      },
+      "S03_run1_after": {
+        "orders_heap_bytes": 110813184,
+        "orders_index_bytes": 16039936,
+        "customers_index_bytes": 3235840,
+        "orders_indexes": 2,
+        "dead_tuple_percent": 0,
+        "dead_tuple_count": 0,
+        "autovacuum_enabled": "default"
+      },
+      "S03_run2_before": {
+        "orders_heap_bytes": 110813184,
+        "orders_index_bytes": 23035904,
+        "customers_index_bytes": 3719168,
+        "orders_indexes": 4,
+        "dead_tuple_percent": 0,
+        "dead_tuple_count": 0,
+        "autovacuum_enabled": "default"
+      },
+      "S03_run2_after": {
+        "orders_heap_bytes": 110813184,
+        "orders_index_bytes": 16039936,
+        "customers_index_bytes": 3235840,
+        "orders_indexes": 2,
+        "dead_tuple_percent": 0,
+        "dead_tuple_count": 0,
+        "autovacuum_enabled": "default"
+      },
+      "S03_run3_before": {
+        "orders_heap_bytes": 110813184,
+        "orders_index_bytes": 23035904,
+        "customers_index_bytes": 3719168,
+        "orders_indexes": 4,
+        "dead_tuple_percent": 0,
+        "dead_tuple_count": 0,
+        "autovacuum_enabled": "default"
+      },
+      "S03_run3_after": {
+        "orders_heap_bytes": 110813184,
+        "orders_index_bytes": 16039936,
+        "customers_index_bytes": 3235840,
+        "orders_indexes": 2,
+        "dead_tuple_percent": 0,
+        "dead_tuple_count": 0,
+        "autovacuum_enabled": "default"
+      },
+      "S04_run1_before": {
+        "orders_heap_bytes": 148176896,
+        "orders_index_bytes": 23044096,
+        "customers_index_bytes": 3235840,
+        "orders_indexes": 2,
+        "dead_tuple_percent": 22.69,
+        "dead_tuple_count": 159837,
+        "autovacuum_enabled": "autovacuum_enabled=false"
+      },
+      "S04_run1_after": {
+        "orders_heap_bytes": 110804992,
+        "orders_index_bytes": 15122432,
+        "customers_index_bytes": 3235840,
+        "orders_indexes": 2,
+        "dead_tuple_percent": 0,
+        "dead_tuple_count": 0,
+        "autovacuum_enabled": "default"
+      },
+      "S04_run2_before": {
+        "orders_heap_bytes": 148275200,
+        "orders_index_bytes": 22568960,
+        "customers_index_bytes": 3235840,
+        "orders_indexes": 2,
+        "dead_tuple_percent": 22.68,
+        "dead_tuple_count": 159900,
+        "autovacuum_enabled": "autovacuum_enabled=false"
+      },
+      "S04_run2_after": {
+        "orders_heap_bytes": 110804992,
+        "orders_index_bytes": 15122432,
+        "customers_index_bytes": 3235840,
+        "orders_indexes": 2,
+        "dead_tuple_percent": 0,
+        "dead_tuple_count": 0,
+        "autovacuum_enabled": "default"
+      },
+      "S04_run3_before": {
+        "orders_heap_bytes": 148275200,
+        "orders_index_bytes": 22568960,
+        "customers_index_bytes": 3235840,
+        "orders_indexes": 2,
+        "dead_tuple_percent": 22.69,
+        "dead_tuple_count": 159970,
+        "autovacuum_enabled": "autovacuum_enabled=false"
+      },
+      "S04_run3_after": {
+        "orders_heap_bytes": 110804992,
+        "orders_index_bytes": 15122432,
+        "customers_index_bytes": 3235840,
+        "orders_indexes": 2,
+        "dead_tuple_percent": 0,
+        "dead_tuple_count": 0,
+        "autovacuum_enabled": "default"
+      }
+    },
+    "read_plans": {
+      "S02_before": {
+        "exec_ms": 0.29,
+        "shared_hit": 17,
+        "shared_read": 3,
+        "shared_dirtied": 0,
+        "wal_bytes": 0,
+        "wal_records": 0,
+        "node_types": [
+          "Index Scan"
+        ],
+        "index_names": [
+          "idx_orders_customer_dup_b"
+        ]
+      },
+      "S02_after": {
+        "exec_ms": 0.278,
+        "shared_hit": 20,
+        "shared_read": 0,
+        "shared_dirtied": 0,
+        "wal_bytes": 0,
+        "wal_records": 0,
+        "node_types": [
+          "Index Scan"
+        ],
+        "index_names": [
+          "idx_orders_customer_id"
+        ]
+      },
+      "S03_before": {
+        "exec_ms": 0.5,
+        "shared_hit": 20,
+        "shared_read": 0,
+        "shared_dirtied": 0,
+        "wal_bytes": 0,
+        "wal_records": 0,
+        "node_types": [
+          "Index Scan"
+        ],
+        "index_names": [
+          "idx_orders_customer_id"
+        ]
+      },
+      "S03_after": {
+        "exec_ms": 0.274,
+        "shared_hit": 20,
+        "shared_read": 0,
+        "shared_dirtied": 0,
+        "wal_bytes": 0,
+        "wal_records": 0,
+        "node_types": [
+          "Index Scan"
+        ],
+        "index_names": [
+          "idx_orders_customer_id"
+        ]
+      }
+    },
+    "final_orders_indexes": "orders_pkey, idx_orders_customer_id"
+  },
+  "summary": [
+    {
+      "scenario": "S02",
+      "condition": "before",
+      "runs": 3,
+      "mean_of_run_means_ms": 643.321,
+      "stddev_across_runs_ms": 20.481,
+      "mean_wal_bytes": 9268212,
+      "mean_shared_dirtied": 3.5,
+      "mean_shared_hit": 252500,
+      "mean_shared_read": 0,
+      "orders_index_bytes": 23773184,
+      "customers_index_bytes": 3235840,
+      "orders_heap_bytes": 110813184,
+      "dead_tuple_percent": 0
+    },
+    {
+      "scenario": "S02",
+      "condition": "after",
+      "runs": 3,
+      "mean_of_run_means_ms": 476.595,
+      "stddev_across_runs_ms": 31.74,
+      "mean_wal_bytes": 5437348,
+      "mean_shared_dirtied": 3.8,
+      "mean_shared_hit": 132621,
+      "mean_shared_read": 0,
+      "orders_index_bytes": 16039936,
+      "customers_index_bytes": 3235840,
+      "orders_heap_bytes": 110813184,
+      "dead_tuple_percent": 0
+    },
+    {
+      "scenario": "S03",
+      "condition": "before",
+      "runs": 3,
+      "mean_of_run_means_ms": 726.165,
+      "stddev_across_runs_ms": 14.677,
+      "mean_wal_bytes": 8130258,
+      "mean_shared_dirtied": 24.8,
+      "mean_shared_hit": 253029.4,
+      "mean_shared_read": 0,
+      "orders_index_bytes": 23035904,
+      "customers_index_bytes": 3719168,
+      "orders_heap_bytes": 110813184,
+      "dead_tuple_percent": 0
+    },
+    {
+      "scenario": "S03",
+      "condition": "after",
+      "runs": 3,
+      "mean_of_run_means_ms": 457.318,
+      "stddev_across_runs_ms": 4.155,
+      "mean_wal_bytes": 5437322,
+      "mean_shared_dirtied": 4.9,
+      "mean_shared_hit": 132621,
+      "mean_shared_read": 0,
+      "orders_index_bytes": 16039936,
+      "customers_index_bytes": 3235840,
+      "orders_heap_bytes": 110813184,
+      "dead_tuple_percent": 0
+    },
+    {
+      "scenario": "S04",
+      "condition": "before",
+      "runs": 3,
+      "mean_of_run_means_ms": 91.184,
+      "stddev_across_runs_ms": 5.289,
+      "mean_wal_bytes": 0,
+      "mean_shared_dirtied": 0,
+      "mean_shared_hit": 12637.3,
+      "mean_shared_read": 5458.7,
+      "orders_index_bytes": 22727339,
+      "customers_index_bytes": 3235840,
+      "orders_heap_bytes": 148242432,
+      "dead_tuple_percent": 22.69
+    },
+    {
+      "scenario": "S04",
+      "condition": "after",
+      "runs": 3,
+      "mean_of_run_means_ms": 89.212,
+      "stddev_across_runs_ms": 6.004,
+      "mean_wal_bytes": 0,
+      "mean_shared_dirtied": 0,
+      "mean_shared_hit": 736,
+      "mean_shared_read": 12790,
+      "orders_index_bytes": 15122432,
+      "customers_index_bytes": 3235840,
+      "orders_heap_bytes": 110804992,
+      "dead_tuple_percent": 0
+    }
+  ]
+}

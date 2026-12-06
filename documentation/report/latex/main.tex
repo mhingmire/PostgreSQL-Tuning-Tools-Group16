@@ -543,9 +543,17 @@ connection profile. On the evaluating machine, a Windows installation of
 The separately licensed AI Assistant was not evaluated.
 
 \subsection{postgresqltuner}
-\todo{P2: installation (Perl and \code{DBD::Pg}, or a container); how
-running \pg{} inside Docker limits the host information the script can
-read (memory, CPU, kernel settings); the invocation used; output format.}
+postgresqltuner~1.0.1 is a single Perl script that needs the \code{DBI} and
+\code{DBD::Pg} modules. It was run from a team member's macOS host over TCP
+against the container, through a small wrapper that saves one report per
+scenario. Each run took about one second and is read-only. Setup effort is
+\emph{low}: installing two Perl modules and downloading the script. Running
+the database in Docker limits what the script can see. Its operating-system
+checks read the \emph{client} machine (it reported 7.45\,GB of macOS RAM),
+not the container's memory limits or kernel settings, and its storage
+advice assumed macOS. The output is plain text, with each line tagged
+\code{[OK]}, \code{[WARN]}, \code{[BAD]} or \code{[HIGH]}, followed by a short
+list of configuration advice.
 
 % =====================================================================
 \section{Results}\label{sec:results}
@@ -553,10 +561,15 @@ read (memory, CPU, kernel settings); the invocation used; output format.}
 \subsection{Reproduction of Documented Capabilities}\label{sec:repro}
 Before scoring the tools against our scenarios, we checked whether each
 tool's documented capabilities reproduce on the common testbed
-(Table~\ref{tab:repro}). For the three evaluated tools, every claim we could
-exercise was reproduced. The exceptions are informative. pgBadger's
+(Table~\ref{tab:repro}). For pgBadger, pgMustard and dbForge, every claim we
+could exercise was reproduced, with two informative exceptions. pgBadger's
 autovacuum report was empty in S04 because the scenario itself disables
 autovacuum, and dbForge produced no native recommendation in any scenario.
+postgresqltuner reproduced least of its description. It reported unused
+indexes and one degraded memory setting, but its output contained no
+duplicate-index check and no bloat check. It also reported autovacuum as
+active in S04 because it reads only the server-wide setting, not the
+per-table override.
 
 \begin{table}[t]
 \caption{Reproduction of Each Reading's Documented Capabilities}
@@ -583,7 +596,10 @@ Tool & Documented capability & Repro.? & Evidence \\
 \midrule
 Stats views & expose evidence for S01--S08 & yes & Table~\ref{tab:scenarios} \\
 \midrule
-postgresql\-tuner & config, index, bloat checks & \res{?} & \todo{P2} \\
+\multirow{4}{*}{\shortstack[l]{postgresql-\\tuner}} & unused-index warning & yes & S03: count only, no names \\
+ & duplicate-index check & not seen & S02: counted as unused \\
+ & bloat / autovacuum check & no & S04: ``autovacuum activated'' \\
+ & memory/config advice & partial & S05: 2 of 6 settings \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -617,8 +633,10 @@ Mean & \textbf{100.7\,$\pm$\,7.6} & 99.7 & 147.2 & --- \\
 
 \subsection{Detection Coverage}
 Table~\ref{tab:coverage} gives the ground-truth scores. pgMustard scored
-highest (7/16) and was the only tool to reach a score of 2 in any
-scenario. pgBadger scored 5/16 and dbForge 4/16.
+highest (7/16), followed by pgBadger (5/16), then dbForge and
+postgresqltuner (4/16 each). Only pgMustard (S01, S08) and postgresqltuner
+(S03) reached a score of 2 in any scenario, and never in the same
+scenario. No scenario was solved by more than one tool.
 
 \begin{table}[t]
 \caption{Ground-Truth Detection Scores (2 = cause and correct fix,
@@ -631,16 +649,16 @@ scenario. pgBadger scored 5/16 and dbForge 4/16.
 \toprule
 Scenario & pgBadger & pgMustard & dbForge & pg.tuner \\
 \midrule
-S01 Missing index      & \sOne  & \sTwo  & \sOne  & \sPend \\
-S02 Duplicate indexes  & \sZero & \sZero & \sZero & \sPend \\
-S03 Unused indexes     & \sZero & \sZero & \sZero & \sPend \\
-S04 Table bloat        & \sZero & \sOne  & \sZero & \sPend \\
-S05 Poor configuration & \sOne  & \sZero & \sZero & \sPend \\
-S06 Non-SARGable scan  & \sOne  & \sOne  & \sOne  & \sPend \\
-S07 Inefficient joins  & \sOne  & \sOne  & \sOne  & \sPend \\
-S08 Sort spills        & \sOne  & \sTwo  & \sOne  & \sPend \\
+S01 Missing index      & \sOne  & \sTwo  & \sOne  & \sZero \\
+S02 Duplicate indexes  & \sZero & \sZero & \sZero & \sOne  \\
+S03 Unused indexes     & \sZero & \sZero & \sZero & \sTwo  \\
+S04 Table bloat        & \sZero & \sOne  & \sZero & \sZero \\
+S05 Poor configuration & \sOne  & \sZero & \sZero & \sOne  \\
+S06 Non-SARGable scan  & \sOne  & \sOne  & \sOne  & \sZero \\
+S07 Inefficient joins  & \sOne  & \sOne  & \sOne  & \sZero \\
+S08 Sort spills        & \sOne  & \sTwo  & \sOne  & \sZero \\
 \midrule
-\textbf{Total / 16}    & \textbf{5} & \textbf{7} & \textbf{4} & \res{\textbf{?}} \\
+\textbf{Total / 16}    & \textbf{5} & \textbf{7} & \textbf{4} & \textbf{4} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -699,16 +717,33 @@ were visible only through catalog, \code{pgstattuple} and
 tuples (22.7\% dead space), and under our rule they earn no credit.
 Its ``Percent Cost'' column is the planner's estimate, not measured time.
 
-\textbf{postgresqltuner}: \todo{P2: per-scenario output and score; in
-particular whether it reports S02, S03, S04 and S05, which the other three
-tools did not.}
+\textbf{postgresqltuner} was scored only on output that differs from its
+report on the healthy baseline. In S03 the number of unused indexes it
+reported rose by exactly the three injected indexes, with the advice to
+remove them. That is the right cause and fix, although the indexes are not
+named. In S02 the duplicates were counted as \emph{unused}: the tool has no
+duplicate check, so the removal advice was right for the wrong reason. In S05
+it flagged \code{effective\_cache\_size} below \code{shared\_buffers}, but
+showed the degraded \code{work\_mem}, \code{max\_wal\_size} and
+\code{checkpoint\_timeout} only as informational arithmetic. In S04 it
+printed nothing about bloat and reported autovacuum as active, because the
+scenario disables it per table. It also raised confident false alarms on the
+healthy baseline: it labelled \code{wal\_sync\_method} ``DANGER'' (advice for
+macOS, while the server runs on Linux), flagged the deliberate
+\code{log\_min\_duration\_statement = 0}, and warned that
+\code{random\_page\_cost = 1.1} was suboptimal, a value appropriate for SSDs.
+The member's initial score of 10/16 summed the four capability ratings
+rather than the per-scenario scores. Cross-review against the raw reports
+gave 4/16.
 
 \subsection{Capability Ratings and Identification versus Recommendation}
 Table~\ref{tab:ratings} rates each tool on the four criteria of the project
 brief, and Table~\ref{tab:identify} separates what each tool surfaced from
-what it recommended. Only pgMustard implied fixes, and our experiments
-confirmed them in S01 and S08. They were incomplete in S06, where an
+what it recommended. pgMustard's implied fixes were confirmed by our
+experiments in S01 and S08. They were incomplete in S06, where an
 \emph{expression} index was required, and misdirected in S04.
+postgresqltuner's advice to drop unused indexes was confirmed in S03 by
+Experiment~2.
 
 \begin{table}[t]
 \caption{Capability Ratings (1--5) on the Project Brief's Four Criteria}
@@ -720,12 +755,12 @@ confirmed them in S01 and S08. They were incomplete in S06, where an
 \toprule
 Criterion & pgBadger & pgMustard & dbForge & pg.tuner \\
 \midrule
-Bottleneck identification & 4 & 4 & 3 & \res{?} \\
-Index analysis            & 1 & 3 & 2 & \res{?} \\
-Tuning recommendations    & 1 & 3 & 1 & \res{?} \\
-Reporting                 & 5 & 3 & 3 & \res{?} \\
+Bottleneck identification & 4 & 4 & 3 & 2 \\
+Index analysis            & 1 & 3 & 2 & 2 \\
+Tuning recommendations    & 1 & 3 & 1 & 2 \\
+Reporting                 & 5 & 3 & 3 & 2 \\
 \midrule
-\textbf{Total / 20}       & \textbf{11} & \textbf{13} & \textbf{9} & \res{\textbf{?}} \\
+\textbf{Total / 20}       & \textbf{11} & \textbf{13} & \textbf{9} & \textbf{8} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -743,7 +778,7 @@ Tool & Symptom surfaced & Cause named & Implied fix confirmed? \\
 pgBadger  & S01, S05--S08 & S05, S08 (partly) & no fix suggested \\
 pgMustard & S01, S04, S06--S08 & S01, S08 & S01 yes; S08 yes (ranking); S06 incomplete; S04 misdirected \\
 dbForge   & S01, S06--S08 & none & no fix suggested \\
-pg.tuner  & \res{?} & \res{?} & \res{?} \\
+pg.tuner  & S02, S03, S05 & S03, S05 (one setting) & S03 yes (Exp.~2); S05 partial; false alarms on baseline \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -919,11 +954,67 @@ passes agree in direction (S01: 92.2$\rightarrow$1{,}819.8 and
 86.8$\rightarrow$1{,}742.7\,TPS; S08 v1 slower than 4\,MB in every pass).
 The canonical pass ran on a fully restored dataset (Section~\ref{sec:challenges}).
 
-\subsection{Experiment 2: Duplicate Indexes, Unused Indexes and Bloat (S02--S04)}
-\todo{P2: initial evidence for S02--S04; fixes (drop duplicate and unused
-indexes, \code{VACUUM}/\code{VACUUM FULL}); three-run before/after write
-throughput, index and table sizes, and scan buffers/time; whether the
-expected improvement was measurable.}
+\subsection{Experiment 2: Duplicate Indexes, Unused Indexes and Bloat (S02--S04)}\label{sec:exp2}
+Superfluous indexes cost writes and storage, not reads. Our read-mostly
+workload never writes to \code{orders}, so a workload benchmark cannot show
+that cost (Section~\ref{sec:challenges} describes a first attempt that
+failed for a different reason). We therefore measured each problem where
+its cost occurs. For S02 and S03 we timed a 20{,}000-row \code{INSERT} into
+\code{orders} inside a rolled-back transaction, using
+\code{EXPLAIN (ANALYZE, BUFFERS, WAL)}. For S04 we timed the scenario's
+sequential-scan probe. Each of three runs applied the scenario, measured one
+warm-up and five executions, applied the fix (drop the duplicates, drop the
+unused indexes, \code{VACUUM FULL}) and measured again, so before and after
+alternated within every run. The database state was recorded for every
+condition, starting from and returning to a verified clean state
+(Table~\ref{tab:exp2}).
+
+\begin{table}[t]
+\caption{Experiment 2 (Mean of 3 Runs $\pm$ SD)}
+\label{tab:exp2}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}L{3.0cm}rrr@{}}
+\toprule
+Scenario and metric & Before & After & Change \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{S02: drop 2 duplicate indexes}} \\
+20k-row insert (ms) & 643.3\,$\pm$\,20.5 & \textbf{476.6\,$\pm$\,31.7} & $\mathbf{-25.9\%}$ \\
+WAL per insert (MB) & 9.27 & 5.44 & $-41\%$ \\
+Index storage (MB)  & 23.8 & 16.0 & $-7.7$\,MB \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{S03: drop 3 unused indexes}} \\
+20k-row insert (ms) & 726.2\,$\pm$\,14.7 & \textbf{457.3\,$\pm$\,4.2} & $\mathbf{-37.0\%}$ \\
+WAL per insert (MB) & 8.13 & 5.44 & $-33\%$ \\
+Index storage (MB)  & 26.8 & 19.3 & $-7.5$\,MB \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{S04: \code{VACUUM FULL} a bloated table}} \\
+Probe scan (ms)     & 91.2\,$\pm$\,5.3 & 89.2\,$\pm$\,6.0 & $-2\%^{\dagger}$ \\
+Buffers per scan    & 18{,}096 & 13{,}526 & $-25\%$ \\
+Heap size (MB)      & 148.2 & 110.8 & $-25\%$ \\
+Dead tuples         & 159{,}837 & 0 & \\
+\bottomrule
+\multicolumn{4}{@{}L{7.6cm}@{}}{\scriptsize $^{\dagger}$Within run-to-run variation: not a measurable improvement.}
+\end{tabular}
+\end{table}
+
+\textbf{S02 and S03: the expected improvement occurred.} Every extra B-tree
+is maintained on every insert. Removing the two duplicates made the insert
+26\% faster and cut its WAL by 41\%, and removing the three unused indexes
+made it 37\% faster. The per-run ranges do not overlap in either scenario.
+Reads were unaffected: with duplicates present, the planner simply chose
+one of three identical indexes (0.29 versus 0.28\,ms). This confirms
+postgresqltuner's S03 advice, its one score of 2.
+
+\textbf{S04: storage improved, scan time did not.} \code{VACUUM FULL}
+removed 159{,}837 dead tuples and a quarter of the heap, and each scan
+touched 25\% fewer buffers. Yet execution time did not change measurably,
+because the whole table stays in memory, where reading extra pages is
+cheap. On a table larger than memory those pages would become disk reads.
+As with \code{work\_mem} in S08, a problem that tools can flag correctly does
+not necessarily cost time on a given system. Only measurement shows whether
+it does.
 
 \subsection{Experiment 3: Configuration, Scans and Joins (S05--S07)}
 Experiment~3 tested six cases, two per scenario, on a second team member's
@@ -988,14 +1079,17 @@ is parsed before time filtering.
 \textbf{Coverage follows the evidence source.} The results confirm the
 hypothesis of Section~\ref{sec:background}. pgBadger, reading logs, was the
 only tool to reveal that a modest query consumed 92\% of database time and
-that S05's checkpoints were WAL-driven. pgMustard, reading plans, was the
-only tool to name causes and fixes. dbForge showed the same plan evidence
-without advice. All three missed S02 and S03, which are properties of the
-catalog rather than of any query, and in our study these were visible only
-through the statistics views [\res{and postgresqltuner}]. This mirrors the
-separation in the research literature between physical design
-\cite{chaudhuri1997}, configuration \cite{vanaken2017,zhang2019} and plan
-quality \cite{leis2015}: each tool covers one class.
+that S05's checkpoints were WAL-driven. pgMustard, reading plans, named
+causes and fixes for individual queries. dbForge showed the same plan
+evidence without advice. postgresqltuner, reading the catalog and settings,
+was the only tool to report anything for S02 and S03, which are properties
+of the catalog rather than of any query, yet it found S02 only by accident
+and missed S04 entirely. Duplicate indexes and bloat were therefore fully
+visible only through the statistics views. This mirrors the separation in
+the research literature between physical design \cite{chaudhuri1997},
+configuration \cite{vanaken2017,zhang2019} and plan quality
+\cite{leis2015}: each tool covers one class, and the catalog class is the
+least well served.
 
 \textbf{Detection is not diagnosis, and diagnosis is not a fix.} The tools
 pointed to the right \emph{place} more often than they named the right
@@ -1019,9 +1113,9 @@ windows \todo{quantify with P2's overhead results}.
 interchangeable (Fig.~\ref{fig:workflow}, Table~\ref{tab:matrix}).
 \emph{Find} what the workload spends time on with pgBadger or
 \code{pg\_stat\_statements}. \emph{Explain} the top statement with pgMustard
-or dbForge. \emph{Audit} what no query reveals with the statistics views
-[\res{and postgresqltuner}]. \emph{Verify} every change with a before/after
-benchmark.
+or dbForge. \emph{Audit} what no query reveals with postgresqltuner as a fast
+first pass, confirmed by the statistics views. \emph{Verify} every change
+with a before/after benchmark.
 
 \begin{figure}[t]
 \centering
@@ -1053,12 +1147,12 @@ benchmark.
 \toprule
 Capability & Stats & pgBadger & pgMustard & dbForge & pg.tuner \\
 \midrule
-Find costly queries & yes$^{a}$ & \textbf{best} & no & no & \res{?} \\
-Explain one query   & manual & no & \textbf{best} & yes & \res{?} \\
-Index problems      & manual & no & missing only & manual & \res{?} \\
-Bloat / config      & manual & partial & no & manual & \res{?} \\
-Reports / charts    & no & \textbf{best} & per plan & per plan & \res{?} \\
-Runtime cost        & low & logging$^{b}$ & none & none & \res{?} \\
+Find costly queries & yes$^{a}$ & \textbf{best} & no & no & no \\
+Explain one query   & manual & no & \textbf{best} & yes & no \\
+Index problems      & manual & no & missing only & manual & unused only \\
+Bloat / config      & manual & partial & no & manual & config, partly \\
+Reports / charts    & no & \textbf{best} & per plan & per plan & text only \\
+Runtime cost        & low & logging$^{b}$ & none & none & none \\
 Licence             & free & free & paid$^{c}$ & paid & free \\
 \bottomrule
 \multicolumn{6}{@{}p{8cm}@{}}{\scriptsize $^{a}$via \code{pg\_stat\_statements}.
@@ -1123,8 +1217,35 @@ this by following the repository's identifiers. In dbForge, an early timing
 was affected by result pagination, and a leftover S03 index altered the S06
 plan until it was removed.
 
-\todo{P2: challenges from data generation, postgresqltuner in Docker,
-Experiment~2 and the overhead study.}
+\textbf{Evidence captured in the wrong state.} The first S02--S04 probe
+outputs showed no duplicates, no zero-scan indexes and no dead tuples,
+because the probes had run after the restore scripts. They were re-captured
+in the order setup, probe, restore before being used.
+
+\textbf{A tool that cannot see its host.} Run from a laptop against the
+container, postgresqltuner audited the laptop's memory and operating system
+rather than the container's. Its storage advice (``set
+\code{wal\_sync\_method} to \code{fsync\_writethrough}'', labelled DANGER)
+applied to macOS, not to the Linux server.
+
+\textbf{Incomparable scores.} postgresqltuner's first proposed score, 10/16,
+was the sum of four capability ratings on a 1--4 scale, not the per-scenario
+detection score used for the other tools. Cross-review against the raw
+reports, crediting only output that differed from the baseline, gave 4/16
+and corrected claims that the reports did not support (duplicate and bloat
+detection).
+
+\textbf{A confounded experiment.} The first Experiment~2 run reported
+68$\times$ throughput gains from dropping duplicate or unused indexes or
+from vacuuming, which none of these changes can produce. Its run statistics
+showed why. In every ``after'' run, sequential scans of \code{orders} fell
+from about 7{,}900 to 9, and the table's total size \emph{grew} by
+33--40\,MB, so an index serving the status/date query (S01's fix) had been
+left in place. The experiment was redesigned to measure the costs these
+problems actually impose and re-run from a verified clean state
+(Section~\ref{sec:exp2}). Like the S04 restore defect, this showed that
+checking the state of the database before measuring is as important as
+the measurement itself.
 
 % =====================================================================
 \section{Limitations and Future Work}\label{sec:limits}

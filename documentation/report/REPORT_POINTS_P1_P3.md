@@ -1,3 +1,5 @@
+> **Superseded (2026-12-06).** The submitted report is `documentation/report/latex/main.tex`. This file predates the postgresqltuner cross-review (4/16, not 10/16), the corrected Experiment 2 and the interleaved overhead run, so some numbers and claims here are out of date. Do not copy from it.
+
 # Report points: P1 (Mrida) and P3 (Atika) sections
 
 Bullet points to turn into report prose. Every number is from a committed file; the source is in brackets so it can be checked or cited. P2 (Jasnav) sections are not covered here: dataset generation, scenario implementation, overhead, postgresqltuner, licensing overview, Experiment 2.

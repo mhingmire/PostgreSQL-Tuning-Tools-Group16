@@ -1,9 +1,9 @@
 scenario_id,pgbadger_proposed,pgmustard,dbforge_proposed,postgresqltuner,dbforge_evidence,dbforge_screenshots
-S01,1,2,1,,Parallel scan 94.11% estimated cost; root 87.305 ms; 100 returned.,official_S01_plan.png; official_S01_top_operations.png
-S02,0,0,0,,Manual catalog SQL: three identical nonunique customer_id btree definitions; two duplicates each 3776 kB.,official_S02_duplicate_indexes.png
-S03,0,0,0,,"Manual statistics SQL: three designated indexes with zero recorded scans, 7304 kB combined. Zero scans are window-specific.",official_S03_unused_indexes.png
-S04,0,1,0,,"Manual pgstattuple: 500000 live, 159978 dead, 22.7% dead space, heap 148201472 bytes.",official_S04_table_bloat.png
-S05,1,0,0,,"Manual settings: work_mem 256 kB, maintenance_work_mem 4 MB, effective_cache_size 64 MB, random_page_cost 4, max_wal_size 96 MB, checkpoint_timeout 60 s. Profiler root 414.994 ms with pagination warning; no configuration diagnosis demonstrated.",official_S05_configuration.png; official_S05_plan.png; official_S05_top_operations.png
-S06,1,1,1,,"LOWER(email): scan 27.079 ms, estimated 100 vs actual 1. Corrected year probe: scan 94.43% cost, estimated 208 vs actual 12515 at displayed scan node; root 139.641 ms.",official_S06_email.png; official_S06_year.png
-S07,1,1,1,,"Cast join root 134.333 ms, hash node 105.573 ms; second join root 366.003 ms, hash node 254.239 ms. No hash batch or spill evidence in these GUI screenshots.",official_S07_typecast_join.png; official_S07_hash_join.png
-S08,1,2,1,,"OFFSET root 1545.675 ms; window root 922.129 ms. Manual database statistics show 6 temp files, 98 MB cumulative; not query-specific.",official_S08_offset_sort.png; official_S08_window_sort.png; official_S08_temp_files.png
+S01,1,2,1,0,Parallel scan 94.11% estimated cost; root 87.305 ms; 100 returned.,official_S01_plan.png; official_S01_top_operations.png
+S02,0,0,0,1,Manual catalog SQL: three identical nonunique customer_id btree definitions; two duplicates each 3776 kB.,official_S02_duplicate_indexes.png
+S03,0,0,0,2,"Manual statistics SQL: three designated indexes with zero recorded scans, 7304 kB combined. Zero scans are window-specific.",official_S03_unused_indexes.png
+S04,0,1,0,0,"Manual pgstattuple: 500000 live, 159978 dead, 22.7% dead space, heap 148201472 bytes.",official_S04_table_bloat.png
+S05,1,0,0,1,"Manual settings: work_mem 256 kB, maintenance_work_mem 4 MB, effective_cache_size 64 MB, random_page_cost 4, max_wal_size 96 MB, checkpoint_timeout 60 s. Profiler root 414.994 ms with pagination warning; no configuration diagnosis demonstrated.",official_S05_configuration.png; official_S05_plan.png; official_S05_top_operations.png
+S06,1,1,1,0,"LOWER(email): scan 27.079 ms, estimated 100 vs actual 1. Corrected year probe: scan 94.43% cost, estimated 208 vs actual 12515 at displayed scan node; root 139.641 ms.",official_S06_email.png; official_S06_year.png
+S07,1,1,1,0,"Cast join root 134.333 ms, hash node 105.573 ms; second join root 366.003 ms, hash node 254.239 ms. No hash batch or spill evidence in these GUI screenshots.",official_S07_typecast_join.png; official_S07_hash_join.png
+S08,1,2,1,0,"OFFSET root 1545.675 ms; window root 922.129 ms. Manual database statistics show 6 temp files, 98 MB cumulative; not query-specific.",official_S08_offset_sort.png; official_S08_window_sort.png; official_S08_temp_files.png
