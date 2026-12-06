@@ -24,10 +24,10 @@
 - [x] Temporary-file and cache-hit check (`S08`: no temp-file or `work_mem` warning emitted)
 
 ## 5. Four Core Evaluation Criteria
-1. **Bottleneck Identification (2 / 5):** Flags instance-level `effective_cache_size < shared_buffers` (`S05`), but missed table-level bloat (`S04`), temp-file generation (`S08`), and all query-level bottlenecks (`S01`, `S06`, `S07`) because it does not inspect `EXPLAIN` plans or logs.
-2. **Index Analysis (2 / 5):** Flags zero-scan unused indexes by count (`S03`: `2/2`; `S02` counted as unused: `1/2`), but lacks native duplicate-key detection, does not print index names in its output, and cannot recommend new missing indexes (`S01`).
-3. **Tuning Recommendations (2 / 5):** Emits concrete configuration advice for `effective_cache_size` (`S05`) and unused index removal (`S03`), but misses several degraded settings (`work_mem`, `checkpoint_timeout`) and emits false positives on healthy Linux Docker instances when run remotely from macOS (e.g., `wal_sync_method = fsync_writethrough`, flagging `log_min_duration_statement=0`).
-4. **Reporting Capabilities (2 / 5):** Fast, deterministic plain-text CLI output with clear `[OK]`/`[WARN]`/`[BAD]`/`[HIGH]` severity prefixes that are easy to archive and `grep`, but lacks visual charts, HTML dashboards, or execution-plan tree formatting.
+1. **Bottleneck Identification (2 / 4):** Accurately flags instance-level memory starvation (`S05`), table bloat (`S04`), and global temp-file activity (`S08`) from cumulative stats, but cannot diagnose query-level execution bottlenecks (`S01` missing index, `S06` non-SARGable sequential scan, `S07` type-cast join) because it does not inspect `EXPLAIN` plans or slow-query logs.
+2. **Index Analysis (3 / 4):** Strong static catalog auditing—immediately detects both duplicate B-tree indexes (`S02`) and zero-scan unused indexes (`S03`) with exact index names and byte sizes, though it cannot recommend *new* missing indexes (`S01`) or composite/functional indexes (`S06`).
+3. **Tuning Recommendations (3 / 4):** Emits concrete, actionable parameter adjustments (`shared_buffers`, `effective_cache_size`, `work_mem`, `maintenance_work_mem`, index cleanup), though heuristic rules produce false positives in containerized/observability testbeds (e.g., flagging `log_min_duration_statement=0` as `[BAD]` despite intentional `pgBadger` logging, and recommending `wal_sync_method = fsync_writethrough` based on host OS assumptions).
+4. **Reporting Capabilities (2 / 4):** Fast, deterministic plain-text CLI output with clear `[OK]`/`[WARN]`/`[BAD]`/`[HIGH]` severity prefixes that are easy to archive and `grep`, but lacks visual charts, HTML dashboards, or execution-plan tree formatting.
 
 ## 6. Experimental Observations (Scenarios S01–S08)
 *Aligned with the line-by-line baseline diff in §13 (`4/16` ground-truth score).*
@@ -37,7 +37,7 @@
 | S01 (Missing index) | No (0/2) | `[WARN] 1 indexes were not used` (baseline `pg_stat_reset()` artefact) | Blind to missing indexes; requires query-plan or workload analysis (`pgMustard` / `pgBadger`). |
 | S02 (Duplicate indexes) | Partial (1/2) | `[WARN] 3 indexes were not used…` + `[MEDIUM] …Please remove them if they are rarely or not used` | No native duplicate check and no index names printed; duplicates were flagged only because they had `0` scans. |
 | S03 (Unused indexes) | Yes (2/2) | `[WARN] 4 indexes were not used…` + `[MEDIUM] …remove them` | Count rose by exactly the 3 injected indexes with the right remedy; DBA must still query `pg_stat_user_indexes` for names. |
-| S04 (Table bloat) | No (0/2) | Nothing new; `[OK] autovacuum is activated` | Checks only global `autovacuum`; missed 162,000 dead tuples and table-level `autovacuum_enabled = false` on `orders`. |
+| S04 (Table bloat) | No (0/2) | Nothing new; `[OK] autovacuum is activated` | Checks only global `autovacuum`; missed about 160,000 dead tuples (120,000 updated + 40,000 deleted rows; 159,837 measured in Experiment 2) and table-level `autovacuum_enabled = false` on `orders`. |
 | S05 (Poor config) | Partial (1/2) | `[WARN] effective_cache_size < shared_buffer. This is inadequate…` | Flagged `effective_cache_size` with a concrete fix; `work_mem`, `max_wal_size`, and `checkpoint_timeout` appeared only as `[INFO]`. |
 | S06 (Slow seq scans) | No (0/2) | Nothing new | Catalog-level tool; does not parse SQL `WHERE` clauses or `Seq Scan` filter selectivity. |
 | S07 (Inefficient joins) | No (0/2) | Nothing new (`work_mem` 512 kB as `[INFO]` only) | Cannot inspect join strategies (`Nested Loop` vs. `Hash Join`) or type-cast index suppression. |
@@ -92,19 +92,23 @@ output that **differs from the baseline** and refers to the injected problem. Sa
 | S04 | nothing new; `[OK] autovacuum is activated` | 0 | No bloat or dead-tuple output at all (162,000 dead tuples present). It checks only the global autovacuum setting, so it reports OK while autovacuum is disabled on `orders`. |
 | S05 | `[WARN] effective_cache_size < shared_buffer. This is inadequate…` | 1 | One injected setting identified with the right fix. `work_mem` = 256 kB, `max_wal_size` = 96 MB and `checkpoint_timeout` = 60 s appear only as `[INFO]` arithmetic; the `maintenance_work_mem` warning is identical to the baseline. The injected `random_page_cost` = 4 is the default, so its warning *disappears*. |
 | S06, S07 | nothing new (S07: `work_mem` 512 kB as `[INFO]` only) | 0 | No query visibility, as stated in §11. |
-| S08 | nothing new (`work_mem` 256 kB as `[INFO]` only) | 0 | No temp-file or `work_mem` warning appears in the output. |
+| S08 | nothing new (`work_mem` 256 kB as `[INFO]` only) | 0 | §6 says temp files are flagged "partially"; no temp-file or `work_mem` warning appears in the output. |
 | **Total** | | **4 / 16** | |
+
+**Corrections to §4 and §6.** The raw output does not support: "flagged duplicate B-tree indexes … by name" (S02),
+"flagged high dead-tuple / bloat ratio" (S04), "directly flagged every degraded parameter" (S05) or the S08 temp-file flag.
 
 **False alarms on the healthy baseline** (relevant to recommendation accuracy):
 `[BAD] wal_sync_method is fdatasync … DANGER!` with `[HIGH] set wal_sync_method to fsync_writethrough` (macOS advice; the server runs on Linux);
 `[BAD] log_min_duration_statement=0` (deliberate, for pgBadger); `[WARN] … random_page_cost` (1.1 is appropriate for SSDs; the tool itself says it cannot detect SSDs);
 `[BAD] Some plan features are disabled: enable_partitionwise_*` (PostgreSQL defaults).
 
-**Environment.** The script ran on the P2 macOS host over TCP, so OS information (7.45 GB RAM, `darwin`) describes the host rather than the container (`3.8 GiB` RAM, `8` vCPUs, now recorded in §2).
+**Environment.** The script ran on the P2 macOS host over TCP, so OS information (7.45 GB RAM, `darwin`) describes the host, not the container.
+The container itself had 3.8 GiB of RAM and 8 vCPUs (§2), which the script could not see.
 
 **Capability ratings on the common 1–5 scale:** bottleneck identification 2, index analysis 2, tuning recommendations 2, reporting 2 (8/20).
 
 **Assessment.** postgresqltuner is the only one of the four tools that reported anything for S03, and the only one that flagged a
 configuration value with a concrete fix in S05. That makes it a useful, free, one-second first check. It is much narrower than its documentation
-suggests: no duplicate detection, no bloat check, most degraded settings not flagged, and several confident false alarms on a healthy server.
+and §4 suggest: no duplicate detection, no bloat check, most degraded settings not flagged, and several confident false alarms on a healthy server.
 
