@@ -1,7 +1,7 @@
 % =====================================================================
 %  PostgreSQL Tuning Tools -- Group 16 -- Final Report (IEEE format)
 %  Build: pdflatex -> bibtex -> pdflatex -> pdflatex (Overleaf does this).
-%  All results are final; no \res or \todo markers remain in the text.
+%  Every number is recomputed from results/processed by tests/test_project.py.
 % =====================================================================
 \documentclass[conference]{IEEEtran}
 \usepackage[letterpaper,top=0.6in,bottom=0.75in,left=0.6in,right=0.6in,columnsep=0.22in]{geometry}
@@ -18,31 +18,20 @@
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \setlength{\emergencystretch}{1.5em}
 \usepackage{listings}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 
-% ---------- Placeholders for results that are still pending (P2)
-\newcommand{\res}[1]{\textcolor{red}{#1}}
-\newcommand{\todo}[1]{\textcolor{red}{[Pending: #1]}}
-
-% ---------- Colours (validated categorical pair) and score cells
-\definecolor{cbefore}{HTML}{257DE0}
-\definecolor{cafter}{HTML}{F47230}
+% ---------- Score cells
 \newcommand{\sTwo}{\cellcolor{green!28}2}
 \newcommand{\sOne}{\cellcolor{yellow!35}1}
 \newcommand{\sZero}{\cellcolor{gray!14}0}
-\newcommand{\sPend}{\cellcolor{red!8}\res{?}}
 
 % ---------- Code listings, compact for two-column layout
 \lstset{
   basicstyle=\ttfamily\scriptsize,
-  keywordstyle=\bfseries,
   frame=tb, framerule=0.4pt,
   breaklines=true, columns=fullflexible,
-  showstringspaces=false, aboveskip=4pt, belowskip=4pt,
+  showstringspaces=false, aboveskip=3pt, belowskip=3pt,
   xleftmargin=2pt, xrightmargin=2pt
 }
 
@@ -56,15 +45,15 @@ Statistics, Log, Plan, IDE and Configuration-Advisory Approaches}
 
 \author{
 \IEEEauthorblockN{Atika Hussain}
-\IEEEauthorblockA{Western University\\
+\IEEEauthorblockA{\textit{Western University}\\
 ahuss82@uwo.ca}
 \and
 \IEEEauthorblockN{Mrida Hingmire}
-\IEEEauthorblockA{Western University\\
+\IEEEauthorblockA{\textit{Western University}\\
 mhingmir@uwo.ca}
 \and
 \IEEEauthorblockN{Jasnav Bajaj}
-\IEEEauthorblockA{Western University\\
+\IEEEauthorblockA{\textit{Western University}\\
 jbajaj4@uwo.ca}
 }
 
@@ -74,509 +63,260 @@ jbajaj4@uwo.ca}
 
 % =====================================================================
 \begin{abstract}
-Database administrators (DBAs) rely on a variety of tools to find and fix
-\pg{} performance problems, yet each tool reads a different source of
-evidence and documents its capabilities in isolation. This project
-evaluates the five resources assigned as readings, namely \pg{}'s
-cumulative statistics system, pgBadger, pgMustard, dbForge Studio for
-PostgreSQL and postgresqltuner, on one common footing. We built a reproducible \pg{}~17 laboratory with a
-500{,}000-order dataset and injected eight isolated performance problems
-(S01--S08) whose correct diagnosis was known in advance. Each tool was
-scored against this ground truth with one rubric (0--2 per scenario,
-maximum 16), its documented capabilities were reproduced, and the fixes
-the problems called for were measured three times before and after.
-pgMustard scored highest (7/16), followed by pgBadger (5/16), dbForge
-(4/16) and postgresqltuner (4/16), and no scenario was solved by more than
-one tool. Coverage followed each tool's data source: log analysis found the
-workload's dominant query (92\% of database time), plan analysis explained
-single queries, only the catalog-based postgresqltuner reported unused
-indexes, and no tool provided a correct, actionable table-bloat diagnosis. Measuring the fixes showed why
-detection is not enough. A composite index raised throughput $20.1\times$,
-removing a type cast that no tool identified raised it $22\times$, and the
-standard remedy for sorts spilling to disk (more \code{work\_mem}) made one
-query 45\% slower. Dropping unused indexes made bulk inserts 37\% faster,
-whereas removing 25\% table bloat did not change scan time. Full statement
-logging, which pgBadger needs to profile the complete workload, lowered mean
-throughput by 4.6\%, less
-than the run-to-run variation. We conclude that the tools are complementary
-and that every recommendation should be verified by measurement.
+Database administrators (DBAs) use many tools to find and fix \pg{}
+performance problems, but each tool reads a different source of evidence
+and documents its capabilities in isolation. We evaluate the five assigned
+readings, \pg{}'s cumulative statistics system, pgBadger, pgMustard,
+dbForge Studio for PostgreSQL and postgresqltuner, on one common footing.
+We built a reproducible \pg{}~17 laboratory with a 500{,}000-order dataset,
+injected eight isolated performance problems (S01--S08) whose diagnosis was
+known in advance, scored every tool against this ground truth (0--2 per
+scenario, maximum 16), reproduced its documented capabilities, and measured
+each fix three times before and after. pgMustard scored highest (7/16),
+followed by pgBadger (5/16), dbForge (4/16) and postgresqltuner (4/16), and
+no scenario was solved by more than one tool. Coverage followed each tool's
+data source: log analysis found the workload's dominant query (92\% of
+database time), plan analysis explained single queries, only the
+catalog-based postgresqltuner reported unused indexes, and no tool gave a
+correct diagnosis of table bloat. Measurement showed why detection is not
+enough. A composite index raised throughput $20.1\times$, removing a type
+cast that no tool identified raised it $22\times$, and the standard remedy
+for sorts spilling to disk (more \code{work\_mem}) made one query 45\%
+slower. Dropping unused indexes made inserts 37\% faster, whereas removing
+25\% table bloat did not change scan time. Full statement logging lowered
+throughput by 4.6\%, less than the run-to-run variation. The tools are
+complementary, and every recommendation should be verified by measurement.
 \end{abstract}
 
 \begin{IEEEkeywords}
-PostgreSQL, performance tuning, query optimization, indexing, database
-monitoring, log analysis, benchmarking
+PostgreSQL, performance tuning, query optimization, indexing, log
+analysis, benchmarking
 \end{IEEEkeywords}
 
 % =====================================================================
 \section{Introduction}
 
-Relational databases sit beneath most modern applications, so their
-performance directly shapes user-facing latency, infrastructure cost and
-scalability. \pg{} is among the most widely deployed open-source database
-systems, but its default configuration is deliberately conservative, and a
-single missing index or badly shaped query can slow a workload by orders of
-magnitude. Performance tuning (making the database faster and cheaper to
-run without changing what it computes) is therefore a core DBA
-responsibility, and a time-consuming one.
+\pg{} sits beneath a large share of modern applications, so its
+performance shapes user-facing latency and infrastructure cost. Its default
+configuration is deliberately conservative, and a single missing index or
+badly shaped query can slow a workload by orders of magnitude. The
+difficulty is rarely a lack of levers: indexes, query rewrites, memory
+settings and vacuuming are well understood. The difficulty is knowing
+\emph{which} lever matters, because a slow application does not announce
+whether the cause is a missing index, a bloated table, an undersized
+setting or a predicate that defeats the planner.
 
-The difficulty is rarely a lack of levers. Indexes, query rewrites, memory
-and checkpoint settings and vacuuming are well understood. The difficulty
-is knowing \emph{which} lever matters for a given system. A slow
-application does not announce whether the cause is a missing index, a
-bloated table, an undersized setting or a predicate that defeats the
-planner. A range of tools exists to answer that question, and this
-project's assigned readings cover five of them: the cumulative statistics
-system built into \pg{} \cite{pgstats}, the log analyser pgBadger
-\cite{pgbadger}, the plan reviewer pgMustard \cite{pgmustard}, the IDE
-dbForge Studio for PostgreSQL \cite{dbforge} and the configuration
-advisor postgresqltuner \cite{postgresqltuner}.
-
-Each tool describes what it \emph{can} do. A DBA choosing between them needs
+The assigned readings describe five tools that answer this question: the
+\emph{cumulative statistics system} built into \pg{} \cite{pgstats}, the
+log analyser \emph{pgBadger} \cite{pgbadger}, the plan reviewer
+\emph{pgMustard} \cite{pgmustard}, the IDE \emph{dbForge Studio}
+\cite{dbforge} and the configuration advisor \emph{postgresqltuner}
+\cite{postgresqltuner}. Each describes what it \emph{can} do. A DBA needs
 to know what each one \emph{does} detect, whether its advice is right, and
-what it costs to run. Answering this requires a known answer to compare
-against. We therefore injected eight performance problems deliberately,
-scored every tool against them with the same rules, and measured whether
-the fixes those problems called for actually improved performance.
+what it costs. That requires a known answer, so we injected eight problems
+deliberately, scored every tool against them with one rule, and measured
+whether the fixes worked.
 
-\textbf{Contributions.} This report makes five contributions:
-\begin{enumerate}
-  \item A reproducible \pg{}~17 laboratory with a deterministic
-        500{,}000-order dataset and eight isolated, reversible problem
-        scenarios (S01--S08), each with defined ground-truth evidence.
-  \item A reproduction of each reading's documented workflow and capability
-        claims on this common testbed (Section~\ref{sec:repro}).
-  \item A uniform ground-truth score for every tool, which separates
-        \emph{surfacing a symptom} from \emph{naming a cause and a fix}.
-  \item Before/after optimization experiments (three runs per condition)
-        that test whether the implied advice works. They expose one textbook
-        fix that failed and one root cause that no tool named.
-  \item A practical, evidence-based workflow that combines the tools, plus
-        all code, raw results and evidence for replication \cite{artifact}.
-\end{enumerate}
-
-Section~\ref{sec:background} reviews the readings and related research.
-Section~\ref{sec:goals} states the goals and our extensions.
-Section~\ref{sec:method} describes the laboratory and protocol, and
-Section~\ref{sec:tools} analyses each tool. Section~\ref{sec:results}
-reports the results, Section~\ref{sec:discussion} discusses them, and
-Sections~\ref{sec:challenges}--\ref{sec:conclusion} cover the challenges,
-limitations and conclusions.
+\textbf{Contributions.} (1)~A reproducible \pg{}~17 laboratory with a
+deterministic dataset and eight reversible problem scenarios.
+(2)~A reproduction of each reading's documented capabilities on that
+testbed. (3)~A uniform ground-truth score that separates \emph{surfacing a
+symptom} from \emph{naming a cause and a fix}. (4)~Before/after experiments
+(three runs per condition) that expose one textbook fix that failed and
+one root cause that no tool named. (5)~An evidence-based workflow, with all
+code, raw results and screenshots released \cite{artifact}.
 
 % =====================================================================
 \section{Background and Related Work}\label{sec:background}
 
-\subsection{Performance Tuning in Research}
-Automating database tuning has a long research history. Chaudhuri and
-Narasayya built a cost-driven index selection tool that evaluates
-hypothetical indexes with the optimizer's own cost model
-\cite{chaudhuri1997}, and later surveyed a decade of self-tuning database
-systems \cite{chaudhuri2007}. OtterTune recommends configuration settings by
-learning from previous tuning sessions \cite{vanaken2017}, CDBTune frames
-configuration tuning as deep reinforcement learning \cite{zhang2019}, and
-Pavlo \emph{et al.}\ argue for fully self-driving databases
-\cite{pavlo2017}. On the query side, Leis \emph{et al.}\ show that
-cardinality estimation errors are a dominant source of poor plans
-\cite{leis2015}. This literature separates three problem classes that recur
-throughout this report: \emph{physical design} (which indexes exist),
+\textbf{Tuning research.} Chaudhuri and Narasayya built a cost-driven index
+selection tool that evaluates hypothetical indexes with the optimizer's own
+cost model \cite{chaudhuri1997} and later surveyed a decade of self-tuning
+systems \cite{chaudhuri2007}. OtterTune \cite{vanaken2017} and CDBTune
+\cite{zhang2019} learn configuration settings, and Pavlo \emph{et al.}\
+argue for self-driving databases \cite{pavlo2017}. Leis \emph{et al.}\ show
+that cardinality misestimates are a dominant cause of poor plans
+\cite{leis2015}. This work separates three problem classes that recur in
+our results: \emph{physical design} (which indexes exist),
 \emph{configuration} (how resources are allocated) and \emph{query
-execution} (which plan runs). The tools a practising DBA uses address the
-same classes with simpler, transparent techniques: counters, log
-aggregation, plan annotation and rule-based checks.
+execution} (which plan runs). Practical DBA tools address the same classes
+with simpler, transparent techniques.
 
-\subsection{The Five Readings}
-Table~\ref{tab:readings} summarises the readings. The most useful way to
-understand them is by the evidence each one reads, because a tool cannot
-report a problem that its evidence does not contain.
+\textbf{The five readings.} Table~\ref{tab:readings} classifies them by the
+evidence each one reads. The \emph{statistics system} exposes live
+counters as SQL views, such as time per statement
+(\code{pg\_stat\_statements} \cite{pgstatstatements}), scans and dead tuples
+per table, scans per index and temporary files; since \pg{}~15 these live
+in shared memory rather than in a separate collector process
+\cite{pgstats}. \emph{pgBadger} parses server logs offline into an HTML
+report that ranks normalised queries by total time. \emph{pgMustard} reviews
+one \code{EXPLAIN (ANALYZE, BUFFERS)} plan \cite{pgexplain} and ranks
+\emph{tips} on a 0--5 star scale \cite{pgmustard3}. \emph{dbForge Studio}
+is a Windows IDE whose Query Profiler shows plans and ranks operations by
+estimated cost. \emph{postgresqltuner} is a Perl script that audits
+settings, catalog statistics and the host, then prints warnings.
 
 \begin{table}[t]
-\caption{The Five Assigned Readings, by Evidence Source}
+\caption{The Five Readings, by Evidence Source}
 \label{tab:readings}
 \centering
 \footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}L{1.75cm}L{1.65cm}L{2.25cm}L{2.1cm}@{}}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}L{1.55cm}L{1.6cm}L{1.6cm}L{1.6cm}L{1.15cm}@{}}
 \toprule
-Reading & Evidence read & Interface & Licence / cost \\
+\textbf{Reading} & \textbf{Evidence} & \textbf{Interface} & \textbf{Cost} & \textbf{Setup} \\
 \midrule
-Statistics system \cite{pgstats} & live counters & SQL views (built in) & free, part of \pg{} \\
-pgBadger \cite{pgbadger}         & server logs   & offline HTML report  & open source, free \\
-pgMustard \cite{pgmustard}       & one \code{EXPLAIN} plan & web service & 5-plan trial; Pro \texteuro95/yr \\
-dbForge Studio \cite{dbforge}    & live DB + plans & Windows IDE & Standard from \$89.95/yr \\
-postgresqltuner \cite{postgresqltuner} & settings, catalog, OS & command-line script & GPLv3, free \\
+Statistics \cite{pgstats} & live counters & SQL views & free, built in & none \\
+pgBadger \cite{pgbadger} & server logs & offline HTML & open source & medium \\
+pgMustard \cite{pgmustard} & one plan & web service & 5-plan trial; \texteuro95/yr & low \\
+dbForge \cite{dbforge} & live DB, plans & Windows IDE & from \$89.95/yr & low--med. \\
+pg.tuner \cite{postgresqltuner} & settings, catalog & CLI script & GPLv3, free & low \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{table}[t]
-\caption{Statistics Views Used as Ground Truth}
-\label{tab:views}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}L{3.4cm}L{2.65cm}L{1.6cm}@{}}
-\toprule
-View & Evidence & Scenarios \\
-\midrule
-\code{pg\_stat\_statements} & time, calls, buffers per statement & S01, S06--S08 \\
-\code{pg\_stat\_user\_tables} & seq./index scans, dead tuples & S01, S04, S06 \\
-\code{pg\_stat\_user\_indexes} & scans per index & S03 \\
-\code{pg\_index} & index definitions & S02 \\
-\code{pg\_stat\_checkpointer} & checkpoints, buffers written & S05 \\
-\code{pg\_stat\_database} & temp files, cache hits & S05, S08 \\
-\code{pg\_settings} & configuration values & S05 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\textbf{\pg{}'s statistics collector.} \pg{} continuously counts server
-activity and exposes it through a family of views: time and buffers per
-statement (the \code{pg\_stat\_statements} extension
-\cite{pgstatstatements}), scans and dead tuples per table, usage per index,
-checkpoints, and temporary files per database (Table~\ref{tab:views}). Until \pg{}~14 a separate
-\emph{statistics collector} process gathered these counters. Since
-\pg{}~15 they are held in shared memory as the \emph{cumulative statistics
-system}, which keeps the views and their meaning unchanged
-\cite{pgstats}. The views are free and always available, but they report
-raw numbers and leave the interpretation to the DBA.
-
-\textbf{pgBadger} parses server logs offline and produces a self-contained
-HTML report that ranks normalised queries by total and average time and
-summarises temporary files, checkpoints, locks, connections and vacuum
-activity \cite{pgbadger}. It never connects to the database, so its view is
-exactly what \pg{} chose to log.
-
-\textbf{pgMustard} is a commercial web service that reviews the output of
-\code{EXPLAIN (ANALYZE, BUFFERS)} for one query at a time \cite{pgexplain}.
-It draws the plan, attributes time to each operation, and ranks
-\emph{tips} on a 0--5 scale by estimated benefit, a feature introduced in
-its version~3 \cite{pgmustard3}. It sees one query in depth and nothing
-else.
-
-\textbf{dbForge Studio for PostgreSQL} is a commercial Windows IDE from
-Devart. Alongside SQL editing and schema browsing, its Query Profiler
-displays execution plans as diagrams and ranks operations by estimated cost
-\cite{dbforge}.
-
-\textbf{postgresqltuner} is an open-source Perl script, modelled on
-MySQLTuner, that connects to a running instance and audits its
-configuration, statistics and host resources, then prints warnings and
-suggested changes \cite{postgresqltuner}. Of the five readings, it is the
-only one designed to examine the server as a whole rather than individual
-queries.
-
-\subsection{Significance}
-Read together, the readings imply a hypothesis that this report tests:
+\textbf{Significance.} The readings imply a hypothesis that we test:
 \emph{what a tool can detect is bounded by the evidence it reads}. Logs
-reveal which statements were slow and how often they ran. A plan reveals
-why one statement is slow. The catalog and settings reveal structural
-problems (redundant or unused indexes, bloat, poor configuration) that may
-never appear in a single query or log line. Choosing a tool is therefore
-choosing an evidence source, and capability descriptions such as ``finds
-slow queries'' or ``recommends indexes'' hide these boundaries. The
-significance for DBAs is practical: a mis-tuned database wastes hardware
-and DBA time, and a tool chosen for the wrong evidence source can report a
-clean bill of health while the real problem sits outside its view.
+show which statements were slow and how often; a plan shows why one
+statement is slow; the catalog and settings show structural problems
+(redundant indexes, bloat, poor configuration) that may never appear in a
+single query or log line. Choosing a tool is therefore choosing an
+evidence source, and a tool chosen for the wrong source can report a clean
+bill of health while the real problem sits outside its view.
 
 % =====================================================================
 \section{Goals, Objectives and Extensions}\label{sec:goals}
 
-\textbf{Goals of the readings.} The project brief describes the readings as
-tools that assist DBAs in four ways: (i)~identifying performance
-bottlenecks, (ii)~analysing the effectiveness of existing index
-configurations, (iii)~providing actionable tuning recommendations and
-(iv)~generating comprehensive performance reports. Each reading states its
-own purpose within these areas. pgBadger aims at fast log-based reporting
-(i, iv). pgMustard aims at reviewing query plans quickly and suggesting
-improvements (i--iii). dbForge aims at development and query profiling
-(i, iv). postgresqltuner aims at configuration analysis and tuning advice
-(ii, iii). The statistics system provides the raw measurements behind all
-four. We adopt these four areas directly as our evaluation criteria
-(Section~\ref{sec:scoring}).
+The project brief describes the readings as tools that help DBAs
+(i)~identify bottlenecks, (ii)~analyse index effectiveness, (iii)~give
+actionable tuning recommendations and (iv)~generate performance reports.
+pgBadger targets (i, iv), pgMustard (i--iii), dbForge (i, iv) and
+postgresqltuner (ii, iii); the statistics system supplies the raw data for
+all four. We use these four areas as our rating criteria.
 
-\textbf{Objectives.} Our study has four objectives:
-\begin{enumerate}
-  \item[\textbf{O1}] \emph{Reproduction:} run each tool as its
-        documentation describes and verify its documented capabilities on a
-        common \pg{}~17 testbed.
-  \item[\textbf{O2}] \emph{Coverage:} determine which of eight known
-        problems each tool detects, using one rubric for all tools.
-  \item[\textbf{O3}] \emph{Impact:} measure whether the fixes the problems
-        call for actually improve throughput and latency.
-  \item[\textbf{O4}] \emph{Cost:} record setup effort, licensing, usability
-        and runtime overhead.
-\end{enumerate}
+\textbf{Objectives.} \textbf{O1} \emph{Reproduction}: run each tool as
+documented and verify its claims. \textbf{O2} \emph{Coverage}: determine
+which of eight known problems each tool detects, under one rubric.
+\textbf{O3} \emph{Impact}: measure whether the fixes improve throughput
+and latency. \textbf{O4} \emph{Cost}: record setup effort, licensing and
+runtime overhead.
 
-\textbf{Purpose of our extensions.} The readings describe capabilities but
-do not test them against a known answer, and they do not show whether
-following their advice helps. We extend them in four ways:
-\begin{enumerate}
-  \item[\textbf{E1}] \emph{Known ground truth.} Each problem is injected
-        deliberately, so output can be judged correct, partial or missing,
-        rather than only described.
-  \item[\textbf{E2}] \emph{Verified advice.} Fixes are applied and measured
-        three times before and after, which separates advice that sounds
-        right from advice that works.
-  \item[\textbf{E3}] \emph{Identification versus recommendation.} For every
-        tool we record separately whether it surfaced a symptom, named the
-        root cause, and implied a fix that our measurements confirmed.
-  \item[\textbf{E4}] \emph{Cost of observation.} We measure the throughput
-        and latency cost of the full statement logging that log analysis
-        requires, and the size and processing time of the logs it produces
-        (Section~\ref{sec:overhead}).
-\end{enumerate}
+\textbf{Extensions beyond the readings.} The readings describe capabilities
+but never test them against a known answer. \textbf{E1} \emph{Ground
+truth}: every problem is injected, so output is judged correct, partial or
+missing. \textbf{E2} \emph{Verified advice}: every fix is measured three
+times before and after. \textbf{E3} \emph{Identification versus
+recommendation}: for each tool we record separately whether it surfaced a
+symptom, named the cause, and implied a fix that measurement confirmed.
+\textbf{E4} \emph{Cost of observation}: we measure what the full logging
+that pgBadger needs costs in throughput, storage and analysis time.
 
 % =====================================================================
 \section{Methodology}\label{sec:method}
 
-\subsection{Laboratory}
-All experiments ran on \pg{}~17.12 in a Docker container
-(\code{postgres:17}) defined by a version-controlled Compose file. The
-configuration file, schema and extension scripts are mounted at start-up,
-so every team member's container is configured identically.
-Table~\ref{tab:env} lists the environment and the settings that matter for
-performance. The extensions \code{pg\_stat\_statements},
-\code{pgstattuple} \cite{pgstattuple} and \code{pg\_buffercache} are
-installed automatically.
+\textbf{Laboratory.} All experiments ran on \pg{}~17.12 in Docker
+(\code{postgres:17}), defined by a version-controlled Compose file that
+mounts the configuration, schema and extensions (\code{pg\_stat\_statements},
+\code{pgstattuple} \cite{pgstattuple}, \code{pg\_buffercache}), so every
+member's server is configured identically (Table~\ref{tab:env}).
 
 \begin{table}[t]
-\caption{Test Environment and Baseline Server Settings}
+\caption{Primary Test Environment and Baseline Settings}
 \label{tab:env}
 \centering
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lL{4.15cm}@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lL{4.6cm}@{}}
 \toprule
-Component & Value \\
+\textbf{Component} & \textbf{Value} \\
 \midrule
-CPU & Intel Core i9-13900H, 14 cores / 20 threads \\
-RAM / storage & 16\,GB / NVMe SSD \\
-Host OS & Windows~11 (build 26300) \\
-Container (primary benchmark host) & Docker Engine 29.9.3; VM with 20 vCPU, 7.6\,GiB \\
-\pg{} & 17.12 (\code{postgres:17} image) \\
-\midrule
-\code{shared\_buffers} & 256\,MB \\
-\code{effective\_cache\_size} & 768\,MB \\
-\code{work\_mem} & 4\,MB \\
-\code{maintenance\_work\_mem} & 64\,MB \\
-\code{max\_wal\_size} & 1\,GB \\
-\code{random\_page\_cost} & 1.1 \\
-\code{track\_io\_timing} & on \\
-\code{log\_min\_duration\_statement} & 0 (log every statement) \\
-\midrule
-Workload & \code{pgbench}, 10 clients, 2 threads \\
-Runs & $3 \times 60$\,s per condition, plus warm-up \\
+Host & Intel i9-13900H (14 cores), 16\,GB, NVMe; Windows~11 \\
+Container & Docker 29.9.3; VM with 20 vCPU, 7.6\,GiB; \pg{} 17.12 \\
+Memory & \code{shared\_buffers} 256\,MB, \code{work\_mem} 4\,MB, \code{effective\_cache\_size} 768\,MB \\
+Other & \code{max\_wal\_size} 1\,GB, \code{random\_page\_cost} 1.1, every statement logged \\
+Workload & \code{pgbench}, 10 clients, 2 threads, $3\times60$\,s per condition after a warm-up \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Dataset and Workload}
-The schema models order management: \code{customers} (20{,}000 rows) and
-\code{orders} (500{,}000 rows, foreign key to \code{customers}, with
-status, date, amount, region, payment method, priority flag and free-text
-notes). Data is generated by a seeded SQL script
+\textbf{Dataset and workload.} \code{customers} (20{,}000 rows) and
+\code{orders} (500{,}000 rows) are generated by a seeded script
 (\code{setseed(0.44119538)}). MD5 fingerprints of both tables matched
 exactly on our two x86-64 machines; on Apple Silicon every column matched
-except the sub-second part of \code{order\_date}. The status
-distribution mixes highly selective values (e.g.\ RETURNED, 2\%) with
-unselective ones (DELIVERED, 65\%), which makes index choice consequential.
-The \code{pgbench} tables were also initialised at scale factor~50 (5 million
-accounts) as specified in the project plan.
+except the sub-second part of \code{order\_date}. Order status mixes
+selective values (RETURNED, 2\%) with unselective ones (DELIVERED, 65\%),
+which makes index choice consequential. The workload is a custom
+\code{pgbench} script \cite{pgbench}: per iteration, a customer aggregate,
+a status-and-date retrieval with \code{ORDER BY \ldots\ LIMIT}, and a
+loyalty-points update.
 
-The measured workload is a custom \code{pgbench} script \cite{pgbench} that
-models an order-management application. Each iteration runs a
-customer/order aggregate lookup, a status-and-date filtered retrieval with
-\code{ORDER BY \ldots\ LIMIT}, and a single-row loyalty-points update. The
-statements autocommit individually, so pgbench throughput (TPS) counts
-completed script iterations. Six further diagnostic queries (Q1--Q6) cover
-filtering, aggregation, joins, sorting and indexed lookup for query-level
-measurements.
-
-\subsection{Controlled Scenarios}
-Eight scenarios each inject one problem (Table~\ref{tab:scenarios}). Each
-consists of a \code{setup.sql} that creates the problem, a
-\code{probe.sql} that exercises it and a \code{restore.sql} that removes
-it. Scenarios were run strictly one at a time (setup, probe, tool
-analysis, restore) so that no problem could mask or amplify another.
+\textbf{Scenarios.} Each scenario (Table~\ref{tab:scenarios}) has a
+\code{setup.sql} that creates the problem, a \code{probe.sql} that
+exercises it and a \code{restore.sql} that removes it. Scenarios ran
+strictly one at a time, so no problem could mask another.
 
 \begin{table}[t]
 \caption{Controlled Scenarios and Their Ground-Truth Evidence}
 \label{tab:scenarios}
 \centering
 \footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lL{2.6cm}L{4.4cm}@{}}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lL{3.1cm}L{4.2cm}@{}}
 \toprule
-ID & Problem & Ground-truth evidence \\
+\textbf{ID} & \textbf{Injected problem} & \textbf{Ground-truth evidence} \\
 \midrule
-S01 & Missing index on (\code{order\_status}, \code{order\_date}) & sequential scan; $\sim$166k rows removed by filter \\
-S02 & Duplicate indexes on \code{customer\_id} & identical definitions in \code{pg\_index} \\
-S03 & Unused indexes & \code{idx\_scan = 0} in \code{pg\_stat\_user\_indexes} \\
-S04 & Table bloat (autovacuum off, 120k updates, 40k deletes) & dead tuples (\code{pg\_stat\_user\_tables}, \code{pgstattuple}) \\
-S05 & Poor configuration (\code{work\_mem}, checkpoints) & \code{pg\_settings}; checkpoint and temp-file statistics \\
-S06 & Non-SARGable predicates (\code{LOWER()}, \code{EXTRACT()}) & sequential scan despite a usable column/index \\
-S07 & Inefficient joins (text-cast join; hash spill) & cast join condition; hash batches $>1$ \\
-S08 & Sorts spilling to disk (\code{work\_mem} 256\,kB) & \code{external merge Disk}; temp files \\
+S01 & no index on (status, date) & seq.\ scan; 166k rows filtered out \\
+S02 & 2 duplicate \code{customer\_id} indexes & identical definitions in \code{pg\_index} \\
+S03 & 3 unused indexes & \code{idx\_scan = 0} \\
+S04 & bloat: autovacuum off, 120k updates, 40k deletes & 22.7\% dead tuples (\code{pgstattuple}) \\
+S05 & poor config (\code{work\_mem}, WAL, checkpoints) & \code{pg\_settings}; checkpoints, temp files \\
+S06 & non-SARGable \code{LOWER()}, \code{EXTRACT()} & seq.\ scan despite a usable index \\
+S07 & join on \code{customer\_id::text} & cast in join condition; hash spill \\
+S08 & sorts with \code{work\_mem} 256\,kB & \code{external merge Disk}; temp files \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Measurement Protocol}
-A single harness drives all throughput measurements. For each condition it
-resets \code{pg\_stat\_statements} and database statistics, runs
-\code{pgbench} three times for 60\,s, and records TPS, average/p50/p95/p99
-latency from the per-transaction log, buffer hits and reads, cache hit
-ratio and temporary files. The p95 we report is the mean of the three
-per-run p95 values. Query-level measurements use three independent runs of
-five \code{EXPLAIN (ANALYZE, BUFFERS)} executions after one unrecorded
-warm-up. Full statement logging remained on for every run so that pgBadger
-could analyse any window. Absolute numbers therefore include logging cost,
-while every before/after comparison is made under identical settings on one
-machine within one session. Data is reseeded before each independent
-condition, never within an experiment.
+\textbf{Measurement.} One harness resets statistics, runs \code{pgbench}
+three times for 60\,s, and records TPS, latency percentiles from the
+per-transaction log, buffers and temporary files; the p95 reported is the
+mean of the three per-run p95s. Query-level results are three independent
+runs of five \code{EXPLAIN (ANALYZE, BUFFERS)} executions after one warm-up.
+Every before/after pair is measured on one machine in one session.
 
-\subsection{Scoring}\label{sec:scoring}
-For each tool $t$ and scenario $s \in \mathcal{S}=\{\mathrm{S01},\ldots,
-\mathrm{S08}\}$ we assign a detection score $d(t,s)\in\{0,1,2\}$:
-2 if the tool itself identifies the root cause \emph{and} points to a fix
-that is correct; 1 if it surfaces a symptom (a slow query, a spill, a
-misestimate) without the cause or fix; 0 otherwise. The total is
-\begin{equation}
-  D(t) = \sum_{s\in\mathcal{S}} d(t,s), \qquad 0 \le D(t) \le 16.
-\end{equation}
-Findings produced by SQL that the evaluator typed (for example, a catalog
-query run inside an IDE) earn no credit, because they demonstrate the
-analyst's knowledge rather than the tool's. Each tool is also rated 1--5 on
-the four criteria of Section~\ref{sec:goals}. Scores were proposed by the
-evaluating member and cross-reviewed by another.
+\textbf{Scoring.}\label{sec:scoring} For tool $t$ and scenario $s$ we
+assign $d(t,s)\in\{0,1,2\}$: \textbf{2} if the tool itself names the root
+cause \emph{and} a fix that is correct, \textbf{1} if it surfaces only a
+symptom (a slow query, a spill, a misestimate), \textbf{0} otherwise, with
+total $D(t)=\sum_{s} d(t,s)\le 16$. Findings from SQL the evaluator typed,
+even inside a tool, earn no credit, and report-style tools are credited
+only for output that differs from their report on the healthy baseline.
+Each tool is also rated 1--5 on the four brief criteria. Every score was
+proposed by one member and cross-reviewed by another.
 
 % =====================================================================
-\section{Tool Architecture and Setup}\label{sec:tools}
+\section{Tool Setup and Reproduction}\label{sec:repro}
 
-Fig.~\ref{fig:framework} shows how the five readings attach to the same
-instrumented server. This section describes each tool's architecture and
-the effort required to make it work.
+\textbf{Setup effort.} \emph{pgBadger}~12.4 needed WSL on Windows, a server
+restart, and logging of every statement, checkpoint, lock wait and
+temporary file. Its \code{-p} prefix must match
+\code{log\_line\_prefix} exactly, or it silently produces an empty report.
+\emph{pgMustard} needs only a browser sign-in, but each analysis is manual,
+covers one query, and sends the plan (including SQL text) to an external
+service; we exported plans with \code{EXPLAIN (ANALYZE, BUFFERS, VERBOSE,
+SETTINGS, FORMAT JSON)}. \emph{dbForge}'s profiler is absent from the free
+edition, so we used the 30-day Professional trial. \emph{postgresqltuner}
+needed two Perl modules and ran in about one second, read-only. Run over
+TCP from a macOS laptop against a container with 3.8\,GiB and 8 vCPUs, its
+operating-system checks described the laptop (7.45\,GB of macOS RAM), not
+the container.
 
-\begin{figure}[t]
-\centering
-\resizebox{\columnwidth}{!}{%
-\begin{tikzpicture}[
-  font=\scriptsize,
-  box/.style={draw, rounded corners=2pt, align=center, minimum width=1.5cm,
-              minimum height=0.75cm, fill=gray!8},
-  src/.style={draw, align=center, minimum width=1.5cm, minimum height=0.6cm,
-              fill=blue!6},
-  arr/.style={-{Stealth[length=4pt]}, thin}
-]
-\node[draw, thick, minimum width=8.3cm, minimum height=0.7cm, fill=gray!20]
-  (pg) {\pg{}~17 server: order workload with scenario S01--S08 injected};
-\node[src, below=0.5cm of pg.south west, anchor=north west, xshift=0.05cm] (stats) {Statistics\\views};
-\node[src, right=0.1cm of stats] (logs) {Server\\logs};
-\node[src, right=0.1cm of logs] (plan) {\code{EXPLAIN}\\plans};
-\node[src, right=0.1cm of plan] (ide) {Live\\session};
-\node[src, right=0.1cm of ide] (conf) {Settings +\\catalog};
-\node[box, below=0.45cm of stats] (t1) {\code{pg\_stat\_*}};
-\node[box, below=0.45cm of logs] (t2) {pgBadger};
-\node[box, below=0.45cm of plan] (t3) {pgMustard};
-\node[box, below=0.45cm of ide] (t4) {dbForge};
-\node[box, below=0.45cm of conf] (t5) {postgres-\\qltuner};
-\foreach \a/\b in {stats/t1,logs/t2,plan/t3,ide/t4,conf/t5}{
-  \draw[arr] (pg.south -| \a) -- (\a);
-  \draw[arr] (\a) -- (\b);}
-\node[draw, thick, below=0.5cm of t3.south, anchor=north,
-      minimum width=8.3cm, minimum height=0.7cm, fill=green!8]
-  (eval) {Ground-truth scoring (O2) \;$\cdot$\; before/after impact (O3) \;$\cdot$\; cost (O4)};
-\foreach \b in {t1,t2,t3,t4,t5}{\draw[arr] (\b) -- (\b |- eval.north);}
-\end{tikzpicture}}
-\caption{Evaluation architecture. Each reading consumes a different
-evidence source from the same instrumented server, and all outputs are
-judged against the same injected ground truth.}
-\label{fig:framework}
-\end{figure}
-
-\subsection{Cumulative Statistics System}
-The views require no installation and add negligible overhead, and every
-scenario in Table~\ref{tab:scenarios} is visible in at least one of them,
-which is why we use them as the reference. Their limitation is
-interpretive: \code{pg\_stat\_user\_indexes} reports that an index has
-never been scanned, not whether it should be dropped, and counters are
-cumulative, so only deltas over equal windows are comparable. Diagnosis
-requires a DBA who knows which view to query, for example:
-\begin{lstlisting}[language=SQL]
-SELECT relname, indexrelname, idx_scan,
-       pg_size_pretty(pg_relation_size(indexrelid))
-FROM pg_stat_user_indexes WHERE idx_scan = 0;  -- S03
-\end{lstlisting}
-
-\subsection{pgBadger}
-pgBadger~12.4 is a Perl program and is not packaged for Windows, so we ran
-it under WSL (Ubuntu). It can only report what \pg{} logs, so logging was
-configured for it explicitly:
-\begin{lstlisting}
-log_min_duration_statement = 0      # every statement
-log_line_prefix = '%t [%p]: [%l-1] user=%u,db=%d,app=%a,client=%h '
-lc_messages = 'C'                   # English messages only
-log_checkpoints = on
-log_lock_waits  = on
-log_temp_files  = 0
-log_autovacuum_min_duration = 0
-\end{lstlisting}
-The prefix passed to pgBadger's \code{-p} option must match
-\code{log\_line\_prefix} exactly. A mismatch yields an empty report
-rather than an error. One report per scenario was produced from a single
-daily log using recorded start and end times (\code{-b}, \code{-e}). Setup
-effort is therefore \emph{medium}: a configuration change, a server restart
-and a Linux environment on Windows.
-
-\subsection{pgMustard}
-pgMustard runs in the browser and requires a GitHub or Google sign-in. Its
-free trial covers five of the user's own plans. Thereafter a Pro licence
-costs \texteuro95 per year, and a free licence can be requested for
-non-commercial use \cite{pgmustard}. Plans contain SQL text and table names
-and are sent to an external service, which matters in production. We
-exported plans with
-\code{EXPLAIN (ANALYZE, BUFFERS, VERBOSE, SETTINGS, FORMAT JSON)} so that
-non-default settings were visible to the tool. Installation effort is
-negligible, but each analysis is manual, covers one query, and presupposes
-that the slow query has already been found.
-
-\subsection{dbForge Studio for PostgreSQL}
-dbForge's Query Profiler is not available in the free Express edition. It
-requires the Standard (from \$89.95 per year) or Professional (from
-\$139.95 per year) edition \cite{dbforge}, and we used the 30-day
-Professional trial. Setup consisted of installation, trial activation and a
-connection profile. On the evaluating machine, a Windows installation of
-\pg{} already occupied port 5432, so the container was mapped to port 5433.
-The separately licensed AI Assistant was not evaluated.
-
-\subsection{postgresqltuner}
-postgresqltuner~1.0.1 is a single Perl script that needs the \code{DBI} and
-\code{DBD::Pg} modules. It was run from a team member's macOS host over TCP
-against the container, through a small wrapper that saves one report per
-scenario. Each run took about one second and is read-only. Setup effort is
-\emph{low}: installing two Perl modules and downloading the script. Running
-the database in Docker limits what the script can see. Executed over TCP from
-P2's macOS host against a container allocated 3.8\,GiB RAM and 8~vCPUs, its
-operating-system checks read the \emph{client} machine (reporting 7.45\,GB of
-macOS RAM) rather than the container's cgroup memory limits or kernel
-settings, and its storage advice assumed macOS. The output is plain text, with each line tagged
-\code{[OK]}, \code{[WARN]}, \code{[BAD]} or \code{[HIGH]}, followed by a short
-list of configuration advice.
-
-% =====================================================================
-\section{Results}\label{sec:results}
-
-\subsection{Reproduction of Documented Capabilities}\label{sec:repro}
-Before scoring the tools against our scenarios, we checked whether each
-tool's documented capabilities reproduce on the common testbed
-(Table~\ref{tab:repro}). For pgBadger, pgMustard and dbForge, every claim we
-could exercise was reproduced, with two informative exceptions. pgBadger's
-autovacuum report was empty in S04 because the scenario itself disables
-autovacuum, and dbForge produced no native recommendation in any scenario.
-postgresqltuner reproduced least of its description. It reported unused
-indexes and one degraded memory setting, but its output contained no
-duplicate-index check and no bloat check. It also reported autovacuum as
-active in S04 because it reads only the server-wide setting, not the
-per-table override.
+\textbf{Reproduction (O1).} Table~\ref{tab:repro} checks each documented
+capability. pgBadger, pgMustard and dbForge reproduced every claim we could
+exercise; dbForge offered no native tuning advice in any scenario.
+postgresqltuner reproduced the least: it has no duplicate-index check, no
+bloat check, and it reported ``autovacuum is activated'' in S04 because it
+reads only the server-wide setting, not the per-table override.
 
 \begin{table}[t]
 \caption{Reproduction of Each Reading's Documented Capabilities}
@@ -584,67 +324,42 @@ per-table override.
 \centering
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{@{}L{1.45cm}L{3.05cm}L{0.9cm}L{2.5cm}@{}}
+\begin{tabular}{@{}L{1.3cm}L{3.0cm}L{0.95cm}L{2.65cm}@{}}
 \toprule
-Tool & Documented capability & Repro.? & Evidence \\
+\textbf{Tool} & \textbf{Documented capability} & \textbf{Repro.} & \textbf{Evidence} \\
 \midrule
-\multirow{4}{*}{pgBadger} & rank queries by total/avg time & yes & S01: \#1, 92\% of time \\
+\multirow{3}{*}{pgBadger} & rank queries by total time & yes & S01: \#1, 92\% of time \\
  & temp files per query & yes & S08: 30--33\,MiB each \\
- & checkpoint statistics/warnings & yes & S05: 5 warnings \\
- & autovacuum activity & n/a & S04 disables it \\
+ & checkpoint warnings & yes & S05: 5 warnings \\
 \midrule
-\multirow{4}{*}{pgMustard} & index-potential tips & yes & S01, S04, S06, S08 \\
- & operations-on-disk tips & yes & S08 \\
- & row-estimate tips & yes & S06 ($100\times$), S07 ($130\times$) \\
- & read-efficiency (bloat) tips & yes & S04 (2.4 stars) \\
+\multirow{3}{*}{pgMustard} & index-potential tips & yes & S01, S04, S06, S08 \\
+ & operation-on-disk tips & yes & S08 \\
+ & row-estimate tips & yes & S06 $100\times$, S07 $130\times$ \\
 \midrule
-\multirow{2}{*}{dbForge} & visual plan diagram, tree, top ops & yes & S01, S06--S08 \\
+dbForge & plan diagram, top operations & yes & S01, S06--S08 \\
  & native tuning advice & not seen & none in S01--S08 \\
 \midrule
-Stats views & expose evidence for S01--S08 & yes & Table~\ref{tab:scenarios} \\
+Statistics & evidence for every scenario & yes & Table~\ref{tab:scenarios} \\
 \midrule
-\multirow{4}{*}{\shortstack[l]{postgresql-\\tuner}} & unused-index warning & yes & S03: count only, no names \\
- & duplicate-index check & not seen & S02: counted as unused \\
- & bloat / autovacuum check & no & S04: ``autovacuum activated'' \\
- & memory/config advice & partial & S05: 2 of 6 settings \\
+\multirow{3}{*}{pg.tuner} & unused-index warning & yes & S03: count only \\
+ & duplicate / bloat check & no & S02 as ``unused''; S04 missed \\
+ & configuration advice & partial & S05: 1 of 6 settings \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+% =====================================================================
+\section{Results}\label{sec:results}
 
 \subsection{Baseline}
-Table~\ref{tab:baseline} shows the clean baseline: 100.7\,$\pm$\,7.6\,TPS,
-99.7\,ms average and 147.2\,ms p95 latency, 99.7\% cache hit ratio and no
-temporary files. Run~1 is 12\% slower than runs 2--3 because it starts with
-a cold cache (746{,}673 blocks read from disk versus almost none
-afterwards), which is why the harness gained a warm-up run. A repeat of the
-full setup from a fresh repository clone gave 88.6/101.1/93.7\,TPS
-(3\,$\times$\,30\,s), consistent with Table~\ref{tab:baseline}.
+The clean baseline ran at \textbf{100.7\,$\pm$\,7.6\,TPS} (runs 92.0,
+104.4, 105.8), 99.7\,ms average and 147.2\,ms p95 latency, with a 99.7\%
+cache hit ratio and no temporary files. Run~1 read 746{,}673 blocks from
+disk against almost none afterwards, which is why every condition now
+starts with a warm-up. A fresh clone on the same machine gave 88.6, 101.1
+and 93.7\,TPS.
 
-\begin{table}[t]
-\caption{Clean Baseline (Custom Workload, 10 Clients, 3$\times$60\,s)}
-\label{tab:baseline}
-\centering
-\footnotesize
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-Run & TPS & Avg (ms) & p95 (ms) & Blocks read \\
-\midrule
-1 & 91.99 & 108.7 & 176.9 & 746{,}673 \\
-2 & 104.39 & 95.8 & 133.2 & 2 \\
-3 & 105.78 & 94.5 & 131.6 & 1 \\
-\midrule
-Mean & \textbf{100.7\,$\pm$\,7.6} & 99.7 & 147.2 & --- \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Detection Coverage}
-Table~\ref{tab:coverage} gives the ground-truth scores. pgMustard scored
-highest (7/16), followed by pgBadger (5/16), then dbForge and
-postgresqltuner (4/16 each). Only pgMustard (S01, S08) and postgresqltuner
-(S03) reached a score of 2 in any scenario, and never in the same
-scenario. No scenario was solved by more than one tool.
-
+\subsection{Detection Coverage (O2)}
 \begin{table}[t]
 \caption{Ground-Truth Detection Scores (2 = cause and correct fix,
 1 = symptom only, 0 = not detected)}
@@ -654,7 +369,7 @@ scenario. No scenario was solved by more than one tool.
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-Scenario & pgBadger & pgMustard & dbForge & pg.tuner \\
+\textbf{Scenario} & \textbf{pgBadger} & \textbf{pgMustard} & \textbf{dbForge} & \textbf{pg.tuner} \\
 \midrule
 S01 Missing index      & \sOne  & \sTwo  & \sOne  & \sZero \\
 S02 Duplicate indexes  & \sZero & \sZero & \sZero & \sOne  \\
@@ -670,227 +385,164 @@ S08 Sort spills        & \sOne  & \sTwo  & \sOne  & \sZero \\
 \end{tabular}
 \end{table}
 
+Table~\ref{tab:coverage} gives the scores. Only pgMustard (S01, S08) and
+postgresqltuner (S03) ever scored 2, never in the same scenario, and
+\textbf{no scenario was solved by more than one tool}.
+
 \textbf{pgBadger} (Fig.~\ref{fig:pgbadger}) ranked the S01 status/date
-query first by total time, at 55.3\,s of 59.8\,s (92\%) over 780 calls
-averaging 70.8\,ms. A query that is not slow in isolation dominated the
-workload through frequency, which no per-query tool can show. In S05 it
-reported five checkpoint warnings, all caused by WAL volume (pointing at
-\code{max\_wal\_size}), plus 72 temporary files. In S07 and S08 it
-attributed temporary files to the exact join and sort statements. It scored
-no 2s because it never recommends a change, and it was blind to S02--S04:
-index definitions, index usage and dead tuples do not appear in logs.
+query first by total time: \textbf{55.3\,s of 59.8\,s (92\%)} over 780
+calls averaging 70\,ms, while the next statement used 3.0\,s. A query that
+is not slow on its own dominated the workload through frequency, which no
+per-query tool can show. In S05 it reported five checkpoint warnings, all
+caused by WAL volume (pointing at \code{max\_wal\_size}); in S07 and S08 it
+tied temporary files to the exact statements. It never recommends a
+change, and it was blind to S02--S04, because index definitions, index
+usage and dead tuples never appear in logs.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.82\textwidth]{figures/pgbadger_s01.png}
-\caption{pgBadger, S01 window: the workload's status/date query ranks first
-by total time (55.3\,s over 780 calls), although each call averages only
-70\,ms.}
+\includegraphics[width=0.86\textwidth]{figures/pgbadger_s01.png}
+\caption{\textbf{pgBadger, S01.} ``Time consuming queries'': the
+status/date query ranks first with 55\,s 252\,ms over 780 executions,
+although each call averages only 70\,ms (min/max columns removed).}
 \label{fig:pgbadger}
 \end{figure*}
 
-\textbf{pgMustard} (Fig.~\ref{fig:pgmustard}) placed its top tip on the
-correct operation in all five submitted plans (S01, S04, S06, S07, S08; S02,
-S03 and S05 are not visible in a single plan). In S01, \emph{Index
-Potential} (5.0 stars) on the sequential scan that discarded 166{,}035
-rows pointed to the index that later gave a $46.6\times$ speed-up. In S08
-its three tips, \emph{Rows Discarded} (the deep \code{OFFSET}), \emph{Index
-Potential} on the sort and \emph{Operation on Disk}, were all genuine, and
-their order matched our measurements (Section~\ref{sec:exp1}). The weaker
-cases share a pattern. In S06 and S07 it flagged the right node and
-reported row misestimates of $100\times$ and $130\times$, which are the
-cardinality errors Leis \emph{et al.}\ identify as a dominant cause of poor
-plans \cite{leis2015}. It did not, however, name the function or the cast
-that caused them. In S04 its bloat signal (\emph{Read Efficiency}, 2.4) ranked
-below a misleading index tip for a scan that returns 20\% of the table.
-Every plan also received a ``scope for increased parallelism'' tip that
-was never the real fix.
+\textbf{pgMustard} (Fig.~\ref{fig:pgmustard}) put its top tip on the
+correct operation in all five submitted plans (S02, S03 and S05 are not
+visible in any single plan). In S01, \emph{Index Potential} (5.0 stars) on
+the scan that discarded 166{,}035 rows pointed to the index that later gave
+a $46.6\times$ speed-up. In S08 its three tips were all genuine, and it
+ranked \emph{Index Potential} on the sort (5.0) above \emph{Operation on
+Disk} (4.6), the order our measurements later confirmed
+(Section~\ref{sec:exp1}). In S06 and S07 it flagged the right node and row
+misestimates of $100\times$ and $130\times$, the error class Leis \emph{et
+al.}\ identify \cite{leis2015}, but did not name the function or the cast
+behind them. In S04 its bloat signal (\emph{Read Efficiency}, 2.4) ranked
+below a misleading index tip, and every plan received a ``scope for
+increased parallelism'' tip that was never the fix.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/pgmustard_s08.png}
-\caption{pgMustard, S08 deep-\code{OFFSET} sort. The top-ranked tip
-(Rows Discarded, 5.0) is selected on the Limit node, and the Sort node,
-77\% of the 748\,ms total, scores 5.0. On that node the index tip (5.0)
-ranks above the disk-spill tip (4.6), which agrees with the measured
-outcome in Table~\ref{tab:s08}.}
+\caption{\textbf{pgMustard, S08 deep-\code{OFFSET} sort (748\,ms).} Left:
+the ranked top tips. Right: the plan tree; the Sort node takes 577\,ms
+(77.2\%) and scores 5.0. pgMustard ranked the index tip (5.0) above the
+disk-spill tip (4.6), which matches Table~\ref{tab:s08}.}
 \label{fig:pgmustard}
 \end{figure*}
 
-\textbf{dbForge} displayed the scan, join and sort clearly in S01 and S06--S08
-(for example, 94\% of estimated cost on the S01 scan and a 100-versus-1 row
-misestimate for \code{LOWER(email)}), but offered no native advice. S02--S05
-were visible only through catalog, \code{pgstattuple} and
-\code{pg\_settings} queries typed by the evaluator. These revealed the
-3{,}776\,kB duplicate indexes, the zero-scan indexes and 159{,}978 dead
-tuples (22.7\% dead space), and under our rule they earn no credit.
+\textbf{dbForge} (Fig.~\ref{fig:dbforge}) displayed the scan, join and
+sort clearly in S01 and S06--S08, for example 94\% of estimated cost on the
+S01 scan. In S07 its plan shows the evidence for the cause, the
+\code{::TEXT} cast on both join columns and a sequential scan of
+\code{orders} returning 99{,}017 rows into a hash join, but it gave no
+advice. S02--S05 were visible only through catalog, \code{pgstattuple}
+and \code{pg\_settings} queries the evaluator typed, which earn no credit.
 Its ``Percent Cost'' column is the planner's estimate, not measured time.
 
-\textbf{postgresqltuner} was scored only on output that differs from its
-report on the healthy baseline. In S03 the number of unused indexes it
-reported rose by exactly the three injected indexes, with the advice to
-remove them. That is the right cause and fix, although the indexes are not
-named. In S02 the duplicates were counted as \emph{unused}: the tool has no
-duplicate check, so the removal advice was right for the wrong reason. In S05
-it flagged \code{effective\_cache\_size} below \code{shared\_buffers}, but
-showed the degraded \code{work\_mem}, \code{max\_wal\_size} and
-\code{checkpoint\_timeout} only as informational arithmetic. In S04 it
-printed nothing about bloat and reported autovacuum as active, because the
-scenario disables it per table. It also raised confident false alarms on the
-healthy baseline: it labelled \code{wal\_sync\_method} ``DANGER'' (advice for
-macOS, while the server runs on Linux), flagged the deliberate
-\code{log\_min\_duration\_statement = 0}, and warned that
-\code{random\_page\_cost = 1.1} was suboptimal, a value appropriate for SSDs.
-The member's initial score of 10/16 summed the four capability ratings
-rather than the per-scenario scores. Cross-review against the raw reports
-gave 4/16.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.72\textwidth]{figures/dbforge_s07.png}
+\caption{\textbf{dbForge, S07.} Top: the query joins on
+\code{customer\_id::TEXT}. Bottom: the profiler's plan, where a sequential
+scan of \code{orders} (56\% of estimated cost, 99{,}017 rows) feeds a hash
+join. The cause is visible, but no tool named it; removing the cast gave
+the project's largest gain (Table~\ref{tab:exp3}).}
+\label{fig:dbforge}
+\end{figure*}
 
-\subsection{Capability Ratings and Identification versus Recommendation}
-Table~\ref{tab:ratings} rates each tool on the four criteria of the project
-brief, and Table~\ref{tab:identify} separates what each tool surfaced from
-what it recommended. pgMustard's implied fixes were confirmed by our
-experiments in S01 and S08. They were incomplete in S06, where an
-\emph{expression} index was required, and misdirected in S04.
-postgresqltuner's advice to drop unused indexes was confirmed in S03 by
+\textbf{postgresqltuner} was scored on the lines of each report that differ
+from its healthy-baseline report. In S03 these were:
+\begin{lstlisting}[basicstyle=\ttfamily\tiny]
+[WARN]   4 indexes were not used since the last statistics run
+[MEDIUM] You have unused indexes in the database since the last
+         statistics run. Please remove them if they are rarely
+         or not used
+\end{lstlisting}
+The count rose by exactly the three injected indexes, with the right fix,
+although no index is named: a score of 2. In S02 the duplicates were
+counted as \emph{unused}, so the removal advice was right for the wrong
+reason (1). In S05 it flagged only \code{effective\_cache\_size}
+(1). In S04 it printed nothing about bloat. On the healthy baseline it
+raised confident false alarms: \code{wal\_sync\_method} labelled
+``DANGER'' with macOS advice for a Linux server, the deliberate
+\code{log\_min\_duration\_statement = 0}, and \code{random\_page\_cost =
+1.1}, which suits SSDs. Its first proposed score, 10/16, had summed four
+capability ratings; cross-review against the raw reports gave 4/16.
+
+\subsection{Ratings and Identification versus Recommendation (E3)}
+Table~\ref{tab:ratings} combines the 1--5 ratings with what each tool
+surfaced, named and recommended. pgMustard's implied fixes were confirmed
+in S01 and S08, incomplete in S06 (an \emph{expression} index was needed)
+and misdirected in S04. postgresqltuner's S03 advice was confirmed by
 Experiment~2.
 
 \begin{table}[t]
-\caption{Capability Ratings (1--5) on the Project Brief's Four Criteria}
+\caption{Capability Ratings (1--5) and Identification versus
+Recommendation}
 \label{tab:ratings}
 \centering
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lcccc@{}}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lccccc@{}}
 \toprule
-Criterion & pgBadger & pgMustard & dbForge & pg.tuner \\
+ & \textbf{Bottle-} & \textbf{Index} & \textbf{Recom-} & \textbf{Report-} & \textbf{Total} \\
+\textbf{Tool} & \textbf{neck} & \textbf{analysis} & \textbf{mend.} & \textbf{ing} & \textbf{/20} \\
 \midrule
-Bottleneck identification & 4 & 4 & 3 & 2 \\
-Index analysis            & 1 & 3 & 2 & 2 \\
-Tuning recommendations    & 1 & 3 & 1 & 2 \\
-Reporting                 & 5 & 3 & 3 & 2 \\
+pgBadger  & 4 & 1 & 1 & 5 & 11 \\
+pgMustard & 4 & 3 & 3 & 3 & \textbf{13} \\
+dbForge   & 3 & 2 & 1 & 3 & 9 \\
+pg.tuner  & 2 & 2 & 2 & 2 & 8 \\
 \midrule
-\textbf{Total / 20}       & \textbf{11} & \textbf{13} & \textbf{9} & \textbf{8} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[t]
-\caption{Identification versus Recommendation}
-\label{tab:identify}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{@{}L{1.3cm}L{1.75cm}L{1.6cm}L{3.15cm}@{}}
-\toprule
-Tool & Symptom surfaced & Cause named & Implied fix confirmed? \\
-\midrule
-pgBadger  & S01, S05--S08 & S05, S08 (partly) & no fix suggested \\
-pgMustard & S01, S04, S06--S08 & S01, S08 & S01 yes; S08 yes (ranking); S06 incomplete; S04 misdirected \\
-dbForge   & S01, S06--S08 & none & no fix suggested \\
-pg.tuner  & S02, S03, S05 & S03, S05 (one setting) & S03 yes (Exp.~2); S05 partial; false alarms on baseline \\
+\multicolumn{6}{@{}L{8.3cm}@{}}{\emph{Cause named:} pgBadger S05, S08 (partly);
+pgMustard S01, S08; dbForge none; pg.tuner S03, S05 (one setting).
+\emph{Fix confirmed by our experiments:} pgMustard S01, S08; pg.tuner S03.}\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Experiment 1: Missing Index (S01) and Sort Spills (S08)}\label{sec:exp1}
 
-\textbf{S01.} Without an index on the S01 filter, each query scanned all
-$\sim$13{,}500 pages of \code{orders}. The fix was a composite index whose
-column order matches both the filter and the sort:
-\begin{lstlisting}[language=SQL]
-CREATE INDEX idx_orders_status_date
-  ON orders (order_status, order_date DESC);   -- 19 MB
-\end{lstlisting}
-Q1's plan changed from \emph{Limit $\rightarrow$ Sort $\rightarrow$ Seq
-Scan} to \emph{Limit $\rightarrow$ Index Scan}. The index returns rows
-already ordered by date, so the sort disappears and the scan stops after 100
-rows (Table~\ref{tab:s01}). Q2 improved only $1.5\times$ because it
-aggregates every matching row and touched more buffers through the index
-than through the scan. At workload level (Fig.~\ref{fig:s01},
-Table~\ref{tab:s01w}), throughput rose $20.1\times$ and p95 latency fell
-96.2\%, with non-overlapping per-run ranges (81.1--92.1 versus
-1{,}688.3--1{,}787.5\,TPS). The single unindexed statement dominated the
-workload, consistent with pgBadger's 92\% attribution.
+\textbf{S01.} The fix was the composite index
+\code{(order\_status, order\_date DESC)} (19\,MB), whose column order
+matches both the filter and the sort. Q1's plan changed from \emph{Limit $\rightarrow$ Sort $\rightarrow$ Seq
+Scan} to \emph{Limit $\rightarrow$ Index Scan}, touching 104 buffers
+instead of 13{,}601 (Table~\ref{tab:s01}). Q2 gained only $1.5\times$
+because it aggregates every matching row. At workload level, throughput
+rose from 86.8 to 1{,}742.7\,TPS ($20.1\times$) and p95 latency fell from
+184.3 to 7.0\,ms, with non-overlapping run ranges (81.1--92.1 versus
+1{,}688.3--1{,}787.5\,TPS), consistent with pgBadger's 92\% attribution.
 
 \begin{table}[t]
-\caption{S01 Query Level (Mean of 3 Runs $\pm$ SD, ms; Buffers Touched)}
+\caption{S01: Query Level (Mean of 3 Runs $\pm$ SD, ms) and Workload}
 \label{tab:s01}
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrrr@{}}
 \toprule
-Query & Before & After & Speed-up & Buffers \\
+\textbf{Query} & \textbf{Before} & \textbf{After} & \textbf{Speed-up} & \textbf{Buffers} \\
 \midrule
 Q1 RETURNED  & 49.58\,$\pm$\,6.04 & \textbf{1.07\,$\pm$\,0.05} & \textbf{46.6$\times$} & 13{,}601$\rightarrow$104 \\
 Q2 CANCELLED & 55.01\,$\pm$\,5.44 & 36.04\,$\pm$\,3.48 & 1.5$\times$ & 13{,}527$\rightarrow$15{,}011 \\
 Q3 PENDING   & 51.76\,$\pm$\,5.56 & 5.77\,$\pm$\,0.20 & 9.0$\times$ & 13{,}527$\rightarrow$882 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[t]
-\caption{S01 Workload Level (3$\times$60\,s, 10 Clients)}
-\label{tab:s01w}
-\centering
-\footnotesize
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-Metric & Before & After & Change \\
 \midrule
-Throughput (TPS) & 86.8 & \textbf{1{,}742.7} & $20.1\times$ \\
-Avg latency (ms) & 115.5 & 5.7 & $-95.0\%$ \\
-p95 latency (ms) & 184.3 & 7.0 & $-96.2\%$ \\
-Blocks read / run & 104{,}764 & 0.7 & $-100\%$ \\
+Workload TPS & 86.8 & \textbf{1{,}742.7} & \textbf{20.1$\times$} & \\
+p95 latency (ms) & 184.3 & 7.0 & $-96.2\%$ & \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\pgfplotsset{s01/.style={
-  width=4.4cm, height=4.2cm, xmin=0.4, xmax=2.6, ymin=0,
-  xtick={1,2}, xticklabels={Before,After},
-  tick label style={font=\scriptsize}, label style={font=\scriptsize},
-  title style={font=\scriptsize\bfseries},
-  axis lines*=left, ymajorgrids, grid style={gray!20}, clip=false}}
-\begin{axis}[s01, name=tps, title={Throughput}, ylabel={TPS}, ymax=2100]
-\fill[cbefore] (axis cs:0.72,0) rectangle (axis cs:1.28,86.8);
-\fill[cafter]  (axis cs:1.72,0) rectangle (axis cs:2.28,1742.7);
-\node[font=\tiny, above] at (axis cs:1,86.8) {86.8};
-\node[font=\tiny, above] at (axis cs:2,1742.7) {1,742.7};
-\end{axis}
-\begin{axis}[s01, at={(tps.east)}, anchor=west, xshift=1.3cm,
-  title={p95 latency}, ylabel={ms}, ymax=225]
-\fill[cbefore] (axis cs:0.72,0) rectangle (axis cs:1.28,184.3);
-\fill[cafter]  (axis cs:1.72,0) rectangle (axis cs:2.28,7.0);
-\node[font=\tiny, above] at (axis cs:1,184.3) {184.3};
-\node[font=\tiny, above] at (axis cs:2,7.0) {7.0};
-\end{axis}
-\end{tikzpicture}
-\caption{S01 workload throughput and p95 latency before and after the
-composite index (mean of three 60\,s runs).}
-\label{fig:s01}
-\end{figure}
-
-\textbf{S08.} Two analytical queries sort large inputs: Q1 orders all
-500{,}000 rows and skips 100{,}000 (\code{LIMIT 500 OFFSET 100000}), and Q2
-ranks orders within each region using a window function. We compared the
-scenario (\code{work\_mem}=256\,kB), the laboratory baseline (4\,MB), the
-textbook fix \textbf{v1} (32\,MB) and an alternative \textbf{v2} that adds
-indexes returning rows already in the required order while leaving
-\code{work\_mem} at 4\,MB:
-\begin{lstlisting}[language=SQL]
-CREATE INDEX idx_orders_amount_date ON orders
-  (total_amount DESC, order_date DESC);              -- 15 MB
-CREATE INDEX idx_orders_region_amount_id ON orders
-  (shipping_region, total_amount DESC, order_id)
-  INCLUDE (customer_id, order_date);                  -- 28 MB
-\end{lstlisting}
+\textbf{S08.} Two queries sort large inputs: Q1 orders all 500{,}000 rows
+and skips 100{,}000 (\code{LIMIT 500 OFFSET 100000}); Q2 ranks orders per
+region with a window function. We compared the scenario (256\,kB), the
+baseline (4\,MB), the textbook fix \textbf{v1} (\code{work\_mem} 32\,MB)
+and \textbf{v2}, two indexes that return rows already in the required order
+(15\,MB and 28\,MB) at 4\,MB (Table~\ref{tab:s08}).
 
 \begin{table}[t]
-\caption{S08 Execution Time (Mean of 3 Runs $\pm$ SD, ms) and Temporary
+\caption{S08: Execution Time (Mean of 3 Runs $\pm$ SD, ms) and Temporary
 Files per Run}
 \label{tab:s08}
 \centering
@@ -898,7 +550,7 @@ Files per Run}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrcrc@{}}
 \toprule
-Condition & Q1 sort & files & Q2 window & files \\
+\textbf{Condition} & \textbf{Q1 sort} & \textbf{files} & \textbf{Q2 window} & \textbf{files} \\
 \midrule
 Scenario, 256\,kB  & 709.4\,$\pm$\,10.2 & 15 & 1{,}019.0\,$\pm$\,4.5 & 5 \\
 Baseline, 4\,MB    & 522.5\,$\pm$\,5.8  & 15 & 934.9\,$\pm$\,5.7 & 5 \\
@@ -908,74 +560,28 @@ v2: indexes, 4\,MB & \textbf{271.9\,$\pm$\,15.9} & \textbf{0} & \textbf{323.3\,$
 \end{tabular}
 \end{table}
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[
-  width=\columnwidth, height=4.6cm,
-  xmin=0.45, xmax=4.55, ymin=0, ymax=1250,
-  xtick={1,2,3,4}, xticklabels={256\,kB, 4\,MB, v1: 32\,MB, v2: indexes},
-  ylabel={Execution time (ms)}, ylabel style={font=\scriptsize},
-  tick label style={font=\scriptsize},
-  axis lines*=left, ymajorgrids, grid style={gray!20},
-  legend style={font=\scriptsize, at={(0.5,1.02)}, anchor=south,
-                draw=none, fill=none, legend columns=2,
-                /tikz/every even column/.append style={column sep=6pt}},
-  legend image code/.code={\fill[#1] (0cm,-0.1cm) rectangle (0.3cm,0.1cm);},
-]
-\addlegendimage{cbefore}\addlegendentry{Q1 deep-OFFSET sort}
-\addlegendimage{cafter}\addlegendentry{Q2 window sort}
-% bars: x - 0.17 (Q1), x + 0.17 (Q2); half-width 0.14
-\foreach \x/\a/\sa/\b/\sb in {1/709.4/10.2/1019.0/4.5, 2/522.5/5.8/934.9/5.7,
-                              3/758.6/3.0/983.6/28.1, 4/271.9/15.9/323.3/3.4}{
-  \edef\temp{\noexpand\fill[cbefore] (axis cs:\x-0.31,0) rectangle (axis cs:\x-0.03,\a);
-             \noexpand\fill[cafter]  (axis cs:\x+0.03,0) rectangle (axis cs:\x+0.31,\b);
-             \noexpand\draw[black!70] (axis cs:\x-0.17,\a-\sa) -- (axis cs:\x-0.17,\a+\sa);
-             \noexpand\draw[black!70] (axis cs:\x+0.17,\b-\sb) -- (axis cs:\x+0.17,\b+\sb);}
-  \temp}
-\end{axis}
-\end{tikzpicture}
-\caption{S08 under four conditions. More memory (v1) did not help;
-avoiding the sort with order-providing indexes (v2) did.}
-\label{fig:s08}
-\end{figure}
-
 \textbf{The textbook fix failed.} Q1's sort needs more than 32\,MB, so v1
-still spilled and was slower than at 4\,MB in all three repetitions of the
-experiment. A plausible explanation is that larger in-memory sort runs cost
-more CPU and cache time than they save in I/O. We did not investigate this
-further. For Q2, v1 removed the spill, but runtime did not improve, because
-the 4\,MB spill was small ($\sim$7.6\,MB) and the dominant cost was sorting
-212{,}000 rows wherever that happened. \textbf{Avoiding the sort worked.}
+still spilled and was \textbf{45\% slower} than at 4\,MB in all three
+repetitions; a plausible but untested explanation is that larger in-memory
+sort runs cost more CPU than they save in I/O. For Q2, v1 removed the spill
+without improving runtime, because the spill was small ($\sim$7.6\,MB) and
+the cost was sorting 212{,}000 rows. \textbf{Avoiding the sort worked.}
 With v2, Q1 became an \emph{Incremental Sort} over an index scan and Q2 an
-\emph{Index Only Scan} feeding the window function. They ran $1.9\times$ and
-$2.9\times$ faster than baseline with no temporary files, at the cost of
-43\,MB of indexes and extra write maintenance (Fig.~\ref{fig:s08}). Q1
-still walks $\sim$100{,}000 index entries because of its \code{OFFSET};
-only a rewrite to keyset pagination removes that remaining cost. A
-spill-to-disk signal from pgBadger or pgMustard therefore identified the
-symptom correctly, but the obvious remedy for it was wrong for one query
-and ineffective for the other. pgMustard's tip ranking, which placed the
-index above the disk spill, agreed with the measurements.
+\emph{Index Only Scan}: $1.9\times$ and $2.9\times$ faster than baseline,
+with no temporary files, at the cost of 43\,MB of indexes. The spill
+signal from pgBadger and pgMustard was therefore a correct symptom whose
+obvious remedy was wrong, and pgMustard's tip ranking agreed with the
+measurements. Three full passes agreed in direction (S01
+92.2$\rightarrow$1{,}819.8 and 86.8$\rightarrow$1{,}742.7\,TPS).
 
-\textbf{Reproducibility.} The experiment was executed three times. All three
-passes agree in direction (S01: 92.2$\rightarrow$1{,}819.8 and
-86.8$\rightarrow$1{,}742.7\,TPS; S08 v1 slower than 4\,MB in every pass).
-The canonical pass ran on a fully restored dataset (Section~\ref{sec:challenges}).
-
-\subsection{Experiment 2: Duplicate Indexes, Unused Indexes and Bloat (S02--S04)}\label{sec:exp2}
-Superfluous indexes cost writes and storage, not reads. Our read-mostly
-workload never writes to \code{orders}, so a workload benchmark cannot show
-that cost (Section~\ref{sec:challenges} describes a first attempt that
-failed for a different reason). We therefore measured each problem where
-its cost occurs. For S02 and S03 we timed a 20{,}000-row \code{INSERT} into
-\code{orders} inside a rolled-back transaction, using
-\code{EXPLAIN (ANALYZE, BUFFERS, WAL)}. For S04 we timed the scenario's
-sequential-scan probe. Each of three runs applied the scenario, measured one
-warm-up and five executions, applied the fix (drop the duplicates, drop the
-unused indexes, \code{VACUUM FULL}) and measured again, so before and after
-alternated within every run. The database state was recorded for every
-condition, starting from and returning to a verified clean state
+\subsection{Experiment 2: Duplicate, Unused Indexes and Bloat (S02--S04)}\label{sec:exp2}
+Superfluous indexes cost writes and storage, not reads, and our workload
+never writes to \code{orders}, so we measured each problem where its cost
+occurs. For S02 and S03 we timed a 20{,}000-row \code{INSERT} in a
+rolled-back transaction with \code{EXPLAIN (ANALYZE, BUFFERS, WAL)}; for
+S04 we timed the scenario's scan probe. Each of three runs measured the
+problem and then the fix (drop duplicates, drop unused indexes,
+\code{VACUUM FULL}), starting from and returning to a verified clean state
 (Table~\ref{tab:exp2}).
 
 \begin{table}[t]
@@ -986,54 +592,41 @@ condition, starting from and returning to a verified clean state
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}L{3.0cm}rrr@{}}
 \toprule
-Scenario and metric & Before & After & Change \\
+\textbf{Scenario and metric} & \textbf{Before} & \textbf{After} & \textbf{Change} \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{S02: drop 2 duplicate indexes}} \\
 20k-row insert (ms) & 643.3\,$\pm$\,20.5 & \textbf{476.6\,$\pm$\,31.7} & $\mathbf{-25.9\%}$ \\
 WAL per insert (MB) & 9.27 & 5.44 & $-41\%$ \\
-Index storage (MB)  & 23.8 & 16.0 & $-7.7$\,MB \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{S03: drop 3 unused indexes}} \\
 20k-row insert (ms) & 726.2\,$\pm$\,14.7 & \textbf{457.3\,$\pm$\,4.2} & $\mathbf{-37.0\%}$ \\
 WAL per insert (MB) & 8.13 & 5.44 & $-33\%$ \\
-Index storage (MB)  & 26.8 & 19.3 & $-7.5$\,MB \\
 \midrule
 \multicolumn{4}{@{}l}{\emph{S04: \code{VACUUM FULL} a bloated table}} \\
 Probe scan (ms)     & 91.2\,$\pm$\,5.3 & 89.2\,$\pm$\,6.0 & $-2\%^{\dagger}$ \\
 Buffers per scan    & 18{,}096 & 13{,}526 & $-25\%$ \\
 Heap size (MB)      & 148.2 & 110.8 & $-25\%$ \\
-Dead tuples         & 159{,}837 & 0 & \\
 \bottomrule
-\multicolumn{4}{@{}L{7.6cm}@{}}{\scriptsize $^{\dagger}$Within run-to-run variation: not a measurable improvement.}
+\multicolumn{4}{@{}L{7.6cm}@{}}{\scriptsize $^{\dagger}$Within run-to-run variation; not a measurable improvement.}
 \end{tabular}
 \end{table}
 
-\textbf{S02 and S03: the expected improvement occurred.} Every extra B-tree
-is maintained on every insert. Removing the two duplicates made the insert
-26\% faster and cut its WAL by 41\%, and removing the three unused indexes
-made it 37\% faster. The per-run ranges do not overlap in either scenario.
-Reads were unaffected: with duplicates present, the planner simply chose
-one of three identical indexes (0.29 versus 0.28\,ms). This confirms
-postgresqltuner's S03 advice, its one score of 2.
-
-\textbf{S04: storage improved, scan time did not.} \code{VACUUM FULL}
-removed 159{,}837 dead tuples and a quarter of the heap, and each scan
-touched 25\% fewer buffers. Yet execution time did not change measurably,
-because the whole table stays in memory, where reading extra pages is
-cheap. On a table larger than memory those pages would become disk reads.
-As with \code{work\_mem} in S08, a problem that tools can flag correctly does
-not necessarily cost time on a given system. Only measurement shows whether
-it does.
+\textbf{S02 and S03: the expected gain occurred.} Every extra B-tree is
+maintained on every insert. Removing the duplicates made inserts 26\%
+faster and cut WAL by 41\%; removing the unused indexes made inserts 37\%
+faster, with non-overlapping run ranges. Reads were unchanged (0.29 versus
+0.28\,ms), confirming postgresqltuner's S03 advice. \textbf{S04: space
+improved, time did not.} \code{VACUUM FULL} removed 159{,}837 dead tuples
+and a quarter of the heap, yet scan time did not change, because the table
+stays in memory where extra pages are cheap. Like \code{work\_mem} in S08,
+a correctly flagged problem need not cost time on a given system; only
+measurement shows whether it does.
 
 \subsection{Experiment 3: Configuration, Scans and Joins (S05--S07)}
-Experiment~3 tested six cases, two per scenario, on a second team member's
-workstation with the same container image and configuration. Its results
-are compared only within that machine. Each condition was measured three
-times with one warm-up per measurement and alternating before/after order.
-All changes were session-local or rolled back, and all 36 plans were
-retained. Three cases were repeated under concurrent load (10 clients,
-3$\times$60\,s), and all 100{,}183 logged transactions completed without
-failure (Table~\ref{tab:exp3}).
+Six cases were measured on a second member's workstation with the same
+image and configuration, compared only within that machine, three times
+each with alternating order; three were repeated under concurrent load,
+and all 100{,}183 logged transactions completed (Table~\ref{tab:exp3}).
 
 \begin{table}[t]
 \caption{Experiment 3: Query Level (Mean of 3, ms) and Concurrent TPS}
@@ -1043,7 +636,7 @@ failure (Table~\ref{tab:exp3}).
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}L{3.6cm}rrr@{}}
 \toprule
-Case and change & Before & After & Change \\
+\textbf{Case and change} & \textbf{Before} & \textbf{After} & \textbf{Change} \\
 \midrule
 S05 more \code{work\_mem} & 161.2 & 132.5 & $-17.8\%$ \\
 S05 planner cost setting & 118.1 & 105.1 & $-11.0\%^{\dagger}$ \\
@@ -1057,132 +650,87 @@ S05 memory    & 5.31 & 6.32 & $+19.1\%$ \\
 S06 year rewrite & 25.84 & 32.29 & $+25.0\%$ \\
 S07 cast removed & 21.10 & \textbf{465.07} & $\mathbf{22.0\times}$ \\
 \bottomrule
-\multicolumn{4}{@{}p{7.9cm}@{}}{\scriptsize $^{\dagger}$Same plan, buffers and temporary blocks before and after, so the difference cannot be attributed to the setting: inconclusive.}
+\multicolumn{4}{@{}L{7.9cm}@{}}{\scriptsize $^{\dagger}$Same plan and buffers before and after: inconclusive.}
 \end{tabular}
 \end{table}
 
 More memory removed the S05 hash spill (four batches to one, 2{,}151
-temporary blocks to zero) and the S07 hash spill (two batches to one). The
-\code{random\_page\_cost} change left the plan and buffers unchanged, so we
-classify it as inconclusive. The S06 expression index replaced the scan
-with an index lookup (430 buffer hits to 4), which is the fix pgMustard's
-index tip implied without specifying that an \emph{expression} index was
-needed. The date-range rewrite kept the sequential scan and gained only by
-avoiding per-row extraction. The decisive result is S07. Comparing integers
-directly let the planner use the existing \code{customer\_id} index through
-a nested loop over 108 VIP customers, cutting buffer hits from 14{,}863 to
-3{,}371 and raising concurrent throughput $22\times$. This was the largest
-improvement in the project, for a cause none of the evaluated tools named.
+temporary blocks to zero) and the S07 spill. The S06 expression index
+replaced the scan with an index lookup (430 buffer hits to 4), the fix
+pgMustard's tip implied without saying an \emph{expression} index was
+needed. \textbf{The decisive result is S07.} Comparing integers directly let
+the planner use the existing \code{customer\_id} index through a nested
+loop over 108 VIP customers, cutting buffer hits from 14{,}863 to 3{,}371
+and raising concurrent throughput from 21.10 to 465.07\,TPS
+(\textbf{$22\times$}), the largest gain in the project, for a cause no
+tool named.
 
-\subsection{Overhead}\label{sec:overhead}
-We ran the baseline workload under three logging profiles
-(Table~\ref{tab:overhead}). \emph{Minimal}: no statement logging and
-\code{track\_io\_timing} off. \emph{Slow-query}: statements over 200\,ms,
-checkpoints and lock waits logged, I/O timing on. \emph{Full}: every
-statement logged, which pgBadger needs to profile the complete workload.
-Each profile ran three times for
-60\,s with 10 clients, and the order of the profiles rotated between runs so
-that drift over time affected every profile equally.
+\subsection{Overhead of Observation (E4)}\label{sec:overhead}
+We ran the baseline workload under three logging profiles, three 60\,s
+runs each, rotating the order so that drift affected every profile
+equally (Table~\ref{tab:overhead}). \emph{Minimal}: no statement logging.
+\emph{Slow-query}: statements over 200\,ms. \emph{Full}: every statement,
+which pgBadger needs to profile the complete workload.
 
 \begin{table}[t]
-\caption{Cost of Logging on the Baseline Workload (3 Runs $\times$ 60\,s)}
+\caption{Cost of Logging on the Baseline Workload}
 \label{tab:overhead}
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}lrrrr@{}}
+\begin{tabular}{@{}lrrr@{}}
 \toprule
-Profile & TPS & Per-run TPS & Avg (ms) & p95 (ms) \\
+\textbf{Profile} & \textbf{TPS} & \textbf{Per-run TPS} & \textbf{p95 (ms)} \\
 \midrule
-Minimal    & $102.1\pm4.1$ & 100.5 / 106.8 / 99.1 & 98.0  & 145.6 \\
-Slow-query & $101.7\pm4.3$ & 98.4 / 106.6 / 100.2 & 98.4  & 145.4 \\
-Full       & $97.5\pm9.1$  & 96.3 / 107.1 / 89.1  & 103.2 & 164.5 \\
+Minimal    & $102.1\pm4.1$ & 100.5 / 106.8 / 99.1 & 145.6 \\
+Slow-query & $101.7\pm4.3$ & 98.4 / 106.6 / 100.2 & 145.4 \\
+Full       & $97.5\pm9.1$  & 96.3 / 107.1 / 89.1  & 164.5 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Slow-query logging changed throughput by $-0.4\%$. Full statement logging
-lowered mean throughput by 4.6\% and raised mean p95 latency by 13\%.
-Both differences are smaller than the run-to-run variation: the per-run
-throughput ranges of the minimal and full profiles overlap, and in the
-second run full logging was the fastest profile. With three runs, a
-throughput cost below about 5\% cannot be distinguished from noise on this
-system. A first run, on a different machine with a fixed profile order and 20\,s
-runs, is not used:
-its minimal-profile throughput fell from 143 to 115\,TPS across its own
-runs, so that drift, not logging, produced the 8\% difference it reported.
-
-The measurable costs of full logging lie outside query execution. The log
-reached 364\,MB in one day, and generating one pgBadger report took 148\,s
-and 31\,MB of memory, independent of the length of the analysed window,
-because the entire file is parsed before time filtering.
+Full logging lowered mean throughput by 4.6\% and raised p95 by 13\%, but
+both differences are smaller than the run-to-run variation; in the second
+run full logging was the fastest profile. With three runs, a cost below
+about 5\% cannot be separated from noise. The measurable costs lie
+elsewhere: the log reached \textbf{364\,MB in one day}, and each pgBadger
+report took \textbf{148\,s} and 31\,MB of memory, because the whole file
+is parsed before time filtering.
 
 % =====================================================================
 \section{Discussion}\label{sec:discussion}
 
-\textbf{Coverage follows the evidence source.} The results confirm the
-hypothesis of Section~\ref{sec:background}. pgBadger, reading logs, was the
-only tool to reveal that a modest query consumed 92\% of database time and
-that S05's checkpoints were WAL-driven. pgMustard, reading plans, named
-causes and fixes for individual queries. dbForge showed the same plan
-evidence without advice. postgresqltuner, reading the catalog and settings,
-was the only tool to report anything for S02 and S03, which are properties
-of the catalog rather than of any query, yet it found S02 only by accident
-and missed S04 entirely. Duplicate indexes and bloat were therefore fully
-visible only through the statistics views. This mirrors the separation in
-the research literature between physical design \cite{chaudhuri1997},
-configuration \cite{vanaken2017,zhang2019} and plan quality
-\cite{leis2015}: each tool covers one class, and the catalog class is the
-least well served.
+\textbf{Coverage follows the evidence source.} The hypothesis of
+Section~\ref{sec:background} holds. Only pgBadger, reading logs, revealed
+that a modest query consumed 92\% of database time. pgMustard, reading
+plans, named causes for single queries; dbForge showed the same evidence
+without advice. Only postgresqltuner, reading the catalog, reported
+anything for S02 and S03, and only by counting unused indexes. Duplicates
+and bloat were fully visible only in the statistics views. Each tool covers
+one of the research classes, physical design \cite{chaudhuri1997},
+configuration \cite{vanaken2017,zhang2019} or plan quality
+\cite{leis2015}, and the catalog class is the least well served.
 
 \textbf{Detection is not diagnosis, and diagnosis is not a fix.} The tools
-pointed to the right \emph{place} more often than they named the right
-\emph{cause}. The two largest single-query gains came from correcting access
-paths (the S01 index and the S07 cast), consistent with Leis \emph{et al.}\
-\cite{leis2015}. Yet only one of the two causes was named by any tool, and
-the most common remedy for spills, more memory, failed in S08. Unlike
-the index-selection research of Chaudhuri and Narasayya, which weighs an
-index's benefit against its maintenance cost \cite{chaudhuri1997}, none of
-the evaluated tools accounted for the write cost of the indexes they
-implied (43\,MB for S08's v2).
+found the right \emph{place} more often than the right \emph{cause}. The
+two largest gains came from correcting access paths (the S01 index and the
+S07 cast), yet only one of the two causes was named by any tool, and the
+textbook remedy for spills failed in S08. Unlike index-selection research
+that weighs benefit against maintenance cost \cite{chaudhuri1997}, no tool
+accounted for the write cost of the indexes it implied, which
+Experiment~2 measured at up to 37\% per insert.
 
-\textbf{Observability has a cost.} pgBadger's workload view depends on
-logging every statement. At a typical production threshold (e.g.\ 250\,ms)
-the S01 query, at 70\,ms per call, would not have been logged at all.
-On our workload, full logging cost 4.6\% of mean throughput, within
-run-to-run variation, but wrote 364\,MB of logs per day, each of which took
-148\,s to analyse. Its cost is therefore storage and analysis time more
-than throughput. \pg{}'s \code{pg\_stat\_statements} provides the same
-ranking continuously without writing a log entry per statement, so full
-logging is best reserved for short diagnostic windows.
+\textbf{Observability has a cost, but not where expected.} At a typical
+production threshold (e.g.\ 250\,ms), pgBadger would never have seen the
+70\,ms S01 query. Full logging cost little throughput but 364\,MB per day
+and 148\,s per report, so it suits short diagnostic windows, while
+\code{pg\_stat\_statements} gives the same ranking continuously.
 
-\textbf{A practical workflow.} The tools are complementary, not
-interchangeable (Fig.~\ref{fig:workflow}, Table~\ref{tab:matrix}).
-\emph{Find} what the workload spends time on with pgBadger or
-\code{pg\_stat\_statements}. \emph{Explain} the top statement with pgMustard
-or dbForge. \emph{Audit} what no query reveals with postgresqltuner as a fast
-first pass, confirmed by the statistics views. \emph{Verify} every change
-with a before/after benchmark.
-
-\begin{figure}[t]
-\centering
-\resizebox{\columnwidth}{!}{%
-\begin{tikzpicture}[
-  font=\scriptsize, node distance=0.32cm,
-  stage/.style={draw, rounded corners=2pt, align=center, text width=1.45cm,
-               minimum height=1.05cm, fill=gray!8},
-  arr/.style={-{Stealth[length=4pt]}, thin}
-]
-\node[stage] (f) {\textbf{Find}\\pgBadger,\\\code{pg\_stat\_*}};
-\node[stage, right=of f] (e) {\textbf{Explain}\\pgMustard,\\dbForge};
-\node[stage, right=of e] (a) {\textbf{Audit}\\stats views,\\pg.tuner};
-\node[stage, right=of a, fill=green!10] (v) {\textbf{Verify}\\3-run\\benchmark};
-\draw[arr] (f) -- (e); \draw[arr] (e) -- (a); \draw[arr] (a) -- (v);
-\draw[arr] (v.south) -- ++(0,-0.3) -| (f.south);
-\end{tikzpicture}}
-\caption{Evidence-based tuning workflow derived from the results.}
-\label{fig:workflow}
-\end{figure}
+\textbf{A practical workflow} (Table~\ref{tab:matrix}): \emph{find} where
+time goes with pgBadger or \code{pg\_stat\_statements}; \emph{explain} the
+top statement with pgMustard or dbForge; \emph{audit} the catalog with
+postgresqltuner and the statistics views; \emph{verify} every change with a
+before/after benchmark.
 
 \begin{table}[t]
 \caption{Decision Matrix for Selecting a Tuning Tool}
@@ -1192,184 +740,104 @@ with a before/after benchmark.
 \setlength{\tabcolsep}{2.2pt}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
-Capability & Stats & pgBadger & pgMustard & dbForge & pg.tuner \\
+\textbf{Capability} & \textbf{Stats} & \textbf{pgBadger} & \textbf{pgMustard} & \textbf{dbForge} & \textbf{pg.tuner} \\
 \midrule
 Find costly queries & yes$^{a}$ & \textbf{best} & no & no & no \\
 Explain one query   & manual & no & \textbf{best} & yes & no \\
-Index problems      & manual & no & missing only & manual & unused only \\
-Bloat / config      & manual & partial & no & manual & config, partly \\
-Reports / charts    & no & \textbf{best} & per plan & per plan & text only \\
+Index problems      & manual & no & missing & manual & unused \\
+Bloat / config      & manual & partial & no & manual & partial \\
+Reporting           & no & \textbf{best} & per plan & per plan & text \\
 Runtime cost        & low & logging$^{b}$ & none & none & none \\
 Licence             & free & free & paid$^{c}$ & paid & free \\
 \bottomrule
-\multicolumn{6}{@{}p{8cm}@{}}{\scriptsize $^{a}$via \code{pg\_stat\_statements}.
-$^{b}$full statement logging: $-4.6\%$ mean TPS (within run variation),
-364\,MB of logs per day. $^{c}$five free plans.}
+\multicolumn{6}{@{}L{8.3cm}@{}}{\scriptsize $^{a}$via \code{pg\_stat\_statements}.
+$^{b}$$-4.6\%$ TPS (within noise), 364\,MB of log per day. $^{c}$five free plans.}
 \end{tabular}
 \end{table}
 
 % =====================================================================
 \section{Challenges Faced}\label{sec:challenges}
 
-\textbf{Silent contamination between scenarios.} The S04 setup appends a
-marker to the \code{notes} column of 120{,}000 rows, and its original
-restore script did not remove it. After four S04 runs every affected row
-carried the marker four times, and S08 sorts on \code{notes}, so S08's
-input had silently changed. We detected this through inconsistent early
-Experiment~1 results, fixed the restore script, and repeated the canonical
-pass on clean data. The lesson is that restore scripts must be verified,
-not assumed.
-
-\textbf{Tools that fail without errors.} pgBadger produced an empty report,
-not an error, whenever its prefix setting did not exactly match \pg{}'s.
-Diagnosing this was the slowest part of its setup.
-
-\textbf{Log volume.} Logging every statement produced 364\,MB of logs in one
-day and made each report take about 2.5 minutes, even for a 15-second
-window.
-
-\textbf{Two servers on one port.} On all three machines a local
-installation of \pg{} (a Windows service on two, Homebrew on macOS) also
-listened on port 5432. GUI clients connected to it and reported ``password
-authentication failed'' for a correct password, while our scripts, which
-execute inside the container, worked normally. We stopped the local service
-on two machines and remapped the container to port 5433 on the third.
-
-\textbf{\code{ALTER SYSTEM} inside transaction blocks.} Our overhead
-automation script (\code{measure\_overhead.py}) initially failed when
-switching logging profiles because PostgreSQL forbids \code{ALTER SYSTEM}
-inside a transaction block. We resolved this by executing each
-\code{ALTER SYSTEM} statement separately in autocommit mode and then
-reloading the configuration with \code{pg\_reload\_conf()}.
-
-\textbf{Trial limits shaped the evaluation.} pgMustard's five free reviews
-forced a choice of scenarios and left none for control plans. dbForge's
-profiler required the 30-day Professional trial.
-
-\textbf{Separating the tool from the analyst.} It is easy to credit a tool
-with a finding produced by the evaluator, such as a catalog query typed
-into an IDE. We had to define a strict scoring rule
-(Section~\ref{sec:scoring}) so that scores stayed comparable across tools.
-
-\textbf{Advice that backfired.} Raising \code{work\_mem}, the standard
-response to a spill, made one S08 query slower. Without before/after
-measurement this would have been recorded as a success.
-
-\textbf{Cold caches and capture artefacts.} The first run of each benchmark
-was slower because it read the table from disk, so we added a warm-up run.
-One exported plan (S07) was captured cold, which produced a misleading
-cache tip in pgMustard. We report it as an artefact rather than a tool
-error.
-
-\textbf{Machine-to-machine variation.} A preliminary baseline on one
-machine ran at 50--74\,TPS and declined across runs, while another ran at
-about 100\,TPS. We therefore compare results only within one machine and
-session.
-
-\textbf{Inconsistent scenario numbering and GUI caveats.} The task division
-and the repository numbered some scenarios differently, and we resolved
-this by following the repository's identifiers. In dbForge, an early timing
-was affected by result pagination, and a leftover S03 index altered the S06
-plan until it was removed.
-
-\textbf{Evidence captured in the wrong state.} The first S02--S04 probe
-outputs showed no duplicates, no zero-scan indexes and no dead tuples,
-because the probes had run after the restore scripts. They were re-captured
-in the order setup, probe, restore before being used.
-
-\textbf{A tool that cannot see its host.} Run from a laptop against the
-container, postgresqltuner audited the laptop's memory and operating system
-rather than the container's. Its storage advice (``set
-\code{wal\_sync\_method} to \code{fsync\_writethrough}'', labelled DANGER)
-applied to macOS, not to the Linux server.
-
-\textbf{Incomparable scores.} postgresqltuner's first proposed score, 10/16,
-was the sum of four capability ratings on a 1--4 scale, not the per-scenario
-detection score used for the other tools. Cross-review against the raw
-reports, crediting only output that differed from the baseline, gave 4/16
-and corrected claims that the reports did not support (duplicate and bloat
-detection).
+\textbf{Silent contamination between scenarios.} The original S04 restore
+script left a marker in 120{,}000 \code{notes} values; after four runs each
+row carried it four times, silently changing S08's sort input. Inconsistent
+early results exposed it; we fixed the script and repeated the canonical
+pass on clean data.
 
 \textbf{A confounded experiment.} The first Experiment~2 run reported
-68$\times$ throughput gains from dropping duplicate or unused indexes or
-from vacuuming, which none of these changes can produce. Its run statistics
-showed why. In every ``after'' run, sequential scans of \code{orders} fell
-from about 7{,}900 to 9, and the table's total size \emph{grew} by
-33--40\,MB, so an index serving the status/date query (S01's fix) had been
-left in place. The experiment was redesigned to measure the costs these
-problems actually impose and re-run from a verified clean state
-(Section~\ref{sec:exp2}). Like the S04 restore defect, this showed that
-checking the state of the database before measuring is as important as
-the measurement itself.
+$68\times$ gains from dropping indexes or vacuuming, which none of these
+changes can produce. Its statistics showed sequential scans of
+\code{orders} falling from about 7{,}900 to 9 and the table \emph{growing}
+by 33--40\,MB: S01's index had been left in place. We redesigned and re-ran
+it from a verified clean state. Both cases taught us to check the
+database's state before measuring.
+
+\textbf{Incomparable scores.} postgresqltuner's first score, 10/16, summed
+four capability ratings instead of per-scenario scores, and claimed
+duplicate and bloat detection that its raw reports did not contain.
+Cross-review crediting only output that differed from the baseline gave
+4/16. Similarly, crediting a tool for a catalog query the evaluator typed
+had to be ruled out explicitly.
+
+\textbf{Tools that fail quietly.} pgBadger returned an empty report, not an
+error, when its prefix did not match. postgresqltuner audited the laptop it
+ran on rather than the container, and gave macOS storage advice to a Linux
+server. A cold-captured S07 plan produced a misleading cache tip.
+
+\textbf{Environment and access.} On all three machines a local \pg{}
+(Windows service or Homebrew) also listened on port 5432, so GUI clients
+reported ``password authentication failed'' for a correct password; we
+stopped the service on two machines and remapped the container to 5433 on
+the third. Our overhead script first failed because \code{ALTER SYSTEM}
+cannot run inside a transaction block. pgMustard's five free plans and
+dbForge's 30-day trial limited what we could test, and machines differed
+(50--74 versus $\sim$100\,TPS), so results are compared only within one
+machine.
 
 % =====================================================================
 \section{Limitations and Future Work}\label{sec:limits}
 
-Each experiment ran on one machine with three runs per condition, warm
-caches and fixed concurrency. This shows consistency (for S01 and S07 the
-before and after ranges do not overlap) but is insufficient for formal
-significance testing. Data and workload are synthetic, so production
-workloads with more query types and skewed distributions may behave
-differently. Full statement logging was enabled during the baseline and
-experiments, so absolute numbers include its overhead, which
-Section~\ref{sec:overhead} places below the run-to-run variation.
-postgresqltuner was run from a macOS laptop against the container, so its
-operating-system checks describe the laptop, not the server; only its
-database-level output was scored. Tool versions and prices are as observed in
-November--December 2026. pgMustard was limited to five plans, its tip texts
-were judged by title and attached operation, and dbForge was evaluated with
-a trial edition. Experiment~3 isolated settings within sessions and is not
-a full server-configuration study.
-
-Future work should extend the scenarios to lock contention and replication
-lag, use larger and more varied workloads (e.g.\ TPC-C and TPC-H), compare
-these practical tools with learned tuners such as OtterTune
-\cite{vanaken2017}, and evaluate whether a dashboard linking a slow logged
-query directly to its plan and the relevant catalog checks shortens
-diagnosis time.
+Each experiment ran on one machine with three runs per condition, enough
+to show consistency (S01 and S07 ranges do not overlap) but not for formal
+significance tests. Data and workload are synthetic. Full logging was on
+during measurement, which Section~\ref{sec:overhead} shows costs less than
+the run-to-run variation. postgresqltuner's operating-system checks
+described the client laptop, so only its database-level output was scored.
+pgMustard was limited to five plans and dbForge to a trial edition. Future
+work should add lock contention and replication lag, use larger workloads
+such as TPC-C and TPC-H, and compare these tools with learned tuners such as
+OtterTune \cite{vanaken2017}.
 
 % =====================================================================
 \section{Conclusion}\label{sec:conclusion}
 
-We evaluated the \pg{} tuning tools from the assigned readings against
-eight problems with known diagnoses, reproduced their documented
-capabilities, and measured the fixes the problems called for. Three
-conclusions follow. First, \emph{what a tool can find is bounded by the
-evidence it reads}. Log analysis found where the workload spent its time,
-plan analysis explained individual queries, and catalog-level problems were
-invisible to both. Second, \emph{detection is not diagnosis, and diagnosis
-is not a fix}. The largest improvement we measured, a $22\times$ throughput
-gain from removing a type cast, had a cause no tool named, and the textbook
-remedy for disk spills made one query slower. Third, \emph{the tools are
-complementary}. An effective practice finds costly queries from logs or
-statistics, explains them from plans, audits the catalog and settings, and
-verifies every change by measurement. Tuning advice, from any tool, should
-be validated against measured outcomes rather than accepted on trust.
+We evaluated the tuning tools from the assigned readings against eight
+problems with known diagnoses and measured the fixes. Three conclusions
+follow. First, \emph{what a tool can find is bounded by the evidence it
+reads}: logs found where time went, plans explained single queries, and
+catalog problems were invisible to both. Second, \emph{detection is not
+diagnosis, and diagnosis is not a fix}: the largest gain we measured
+($22\times$) had a cause no tool named, and the textbook remedy for disk
+spills made a query slower. Third, \emph{the tools are complementary}:
+find costly queries from logs or statistics, explain them from plans,
+audit the catalog, and verify every change by measurement.
 
 \section*{Artifact Availability}
-All source code, scenario scripts, the deterministic dataset generator, raw
-and processed results, tool reports, screenshots and a clean-machine
-reproduction guide are available in the project repository
-\cite{artifact}. A fresh clone reproduces the baseline within normal
-run-to-run variation. The dataset fingerprint (MD5 of every row) was
-identical on the two x86-64 team machines. On the third, an Apple Silicon
-machine, all columns matched except the sub-second part of
-\code{order\_date}, which floating-point rounding computes differently on
-that architecture. No query in this study depends on sub-second
-timestamps. An automated suite of 30 tests checks the
-measurement code, verifies that every scenario's restore script undoes its
-setup, recomputes each headline number in this report from the stored
+Code, scenario scripts, the seeded data generator, raw and processed
+results, tool reports, screenshots and a clean-machine guide are in the
+project repository \cite{artifact}. An automated suite of 30 tests checks
+the measurement code, verifies that every scenario's restore script undoes
+its setup, recomputes each headline number in this report from the stored
 results, and confirms the live laboratory's data and clean state.
 
 \section*{Author Contributions}
-A.~Hussain: workload design, comparison and visualization tooling, dbForge
-evaluation, cross-tool comparison, Experiment~3. M.~Hingmire: laboratory
-infrastructure, benchmark harness, scenarios S01--S04, pgBadger and
-pgMustard evaluations, Experiment~1, cross-review of the postgresqltuner
-scores, the final Experiment~2 and overhead runs. J.~Bajaj: dataset
-generation, scenarios S05--S08, postgresqltuner evaluation, the first
-Experiment~2 and overhead runs and their measurement scripts. All authors
-reviewed the report.
+\textbf{A.~Hussain:} workload design, comparison tooling, dbForge
+evaluation, cross-tool comparison, Experiment~3. \textbf{M.~Hingmire:}
+laboratory and benchmark harness, scenarios S01--S04, pgBadger and
+pgMustard evaluations, Experiment~1, postgresqltuner cross-review, final
+Experiment~2 and overhead runs. \textbf{J.~Bajaj:} dataset generation,
+scenarios S05--S08, postgresqltuner evaluation, first Experiment~2 and
+overhead runs and their scripts. All authors reviewed the report.
 
 % =====================================================================
 \bibliographystyle{IEEEtran}

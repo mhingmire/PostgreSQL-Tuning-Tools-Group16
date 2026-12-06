@@ -4,7 +4,7 @@
 |---|---|
 | `main.tex` | Report source (IEEE conference format) |
 | `refs.bib` | Bibliography (`IEEEtran` style) |
-| `figures/` | pgBadger and pgMustard screenshots used in Figs. 2–3 (other figures are drawn in LaTeX) |
+| `figures/` | Cropped tool screenshots used as Figs. 1–3 (pgBadger S01, pgMustard S08, dbForge S07); sources in `reports/screenshots/` |
 | `PostgreSQL_Tuning_Tools_Group16_Final_Report.pdf` | Final compiled report (built from `main.tex`) |
 | `overleaf_upload.zip` | `main.tex` + `refs.bib` + `figures/`, ready for Overleaf (not committed) |
 
