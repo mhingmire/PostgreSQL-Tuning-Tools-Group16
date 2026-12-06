@@ -17,11 +17,11 @@
 - PostgreSQL system catalogs and cumulative statistics views: `pg_settings`, `pg_stat_database`, `pg_stat_user_tables`, `pg_stat_user_indexes`, `pg_index`, `pg_class`, `pg_namespace`, and `pg_stat_statements` (when enabled), supplemented by host OS memory queries when executed locally.
 
 ## 4. Features Tested
-- [x] Configuration & memory audit (`S05`: `work_mem`, `effective_cache_size`, `shared_buffers`, `maintenance_work_mem`, `checkpoint_timeout`)
-- [x] Duplicate & redundant index detection (`S02`: identical B-tree key signatures on `orders.customer_id`)
-- [x] Unused index detection (`S03`: `idx_scan = 0` user indexes across `customers` and `orders`)
-- [x] Bloat & autovacuum diagnostics (`S04`: dead-tuple accumulation and disabled `autovacuum` on `orders`)
-- [x] Temporary-file and cache-hit warnings (`S08`: disk temp-file generation when `work_mem` is constrained)
+- [x] Configuration & memory audit (`S05`: flagged `effective_cache_size < shared_buffers`; other degraded settings appeared only as `[INFO]` arithmetic)
+- [x] Duplicate & redundant index check (`S02`: no native duplicate-key check; flagged the extra indexes only as unused counts)
+- [x] Unused index detection (`S03`: `idx_scan = 0` count increased by all 3 injected indexes, without naming them)
+- [x] Bloat & autovacuum check (`S04`: checked global `autovacuum` only; did not detect table-level bloat or disabled autovacuum on `orders`)
+- [x] Temporary-file and cache-hit check (`S08`: no temp-file or `work_mem` warning emitted)
 
 ## 5. Four Core Evaluation Criteria
 1. **Bottleneck Identification (2 / 4):** Accurately flags instance-level memory starvation (`S05`), table bloat (`S04`), and global temp-file activity (`S08`) from cumulative stats, but cannot diagnose query-level execution bottlenecks (`S01` missing index, `S06` non-SARGable sequential scan, `S07` type-cast join) because it does not inspect `EXPLAIN` plans or slow-query logs.
@@ -30,16 +30,18 @@
 4. **Reporting Capabilities (2 / 4):** Fast, deterministic plain-text CLI output with clear `[OK]`/`[WARN]`/`[BAD]`/`[HIGH]` severity prefixes that are easy to archive and `grep`, but lacks visual charts, HTML dashboards, or execution-plan tree formatting.
 
 ## 6. Experimental Observations (Scenarios S01–S08)
-| Scenario | Observed in postgresqltuner? | Advice / Warnings Emitted | Notes |
+*Aligned with the line-by-line baseline diff in §13 (`4/16` ground-truth score).*
+
+| Scenario | Observed vs. Baseline? | Advice / Warnings Emitted | Notes |
 |---|---|---|---|
-| S01 (Missing index) | No | No missing-index alert emitted (`[OK]` on existing index structure) | Blind to missing indexes; requires query-plan or workload analysis (`pgMustard` / `pgBadger`). |
-| S02 (Duplicate indexes) | Yes | Flagged duplicate B-tree indexes on `public.orders` (`idx_orders_customer_dup_a`, `idx_orders_customer_dup_b` duplicating `idx_orders_customer_id`) | Identified via `pg_index` key-column comparison immediately after setup. |
-| S03 (Unused indexes) | Yes | Flagged 3 unused indexes with `idx_scan = 0` (`idx_customers_phone_unused`, `idx_orders_payment_method_unused`, `idx_orders_region_priority_unused`) | Note: In production, `idx_scan = 0` requires a multi-day observation window after `pg_stat_reset()`. |
-| S04 (Table bloat) | Yes | Flagged high dead-tuple / bloat ratio on `public.orders` (`120,000` updated rows + `40,000` inserts with `autovacuum_enabled=false`) | Caught via `pg_stat_user_tables` (`n_dead_tup` vs. `n_live_tup`) and table storage ratios. |
-| S05 (Poor config) | Yes | Emitted `[WARN]`/`[BAD]` alerts on starved `work_mem` (`256 kB`), `effective_cache_size` (`64 MB`), `maintenance_work_mem` (`4 MB`), and aggressive `checkpoint_timeout` (`60 s`) | Directly flagged every degraded parameter injected by `s05_poor_config/setup.sql`. |
-| S06 (Slow seq scans) | No | No alert for non-SARGable `lower(email)` or `EXTRACT(year FROM order_date)` predicates | Catalog-level tool; does not parse SQL `WHERE` clauses or `Seq Scan` filter selectivity. |
-| S07 (Inefficient joins) | No | No alert for `(o.customer_id)::text = (c.customer_id)::text` implicit cast join | Cannot inspect join strategies (`Nested Loop` vs. `Hash Join`) or type-cast index suppression. |
-| S08 (Sorting & temp files) | Partial | Flags temp-file generation / low `work_mem` at the database level when temp bytes accumulate in `pg_stat_database`, without identifying the offending `ORDER BY` query | Detects the symptom (`temp_bytes` / small `work_mem`) globally rather than isolating the specific query. |
+| S01 (Missing index) | No (0/2) | `[WARN] 1 indexes were not used` (baseline `pg_stat_reset()` artefact) | Blind to missing indexes; requires query-plan or workload analysis (`pgMustard` / `pgBadger`). |
+| S02 (Duplicate indexes) | Partial (1/2) | `[WARN] 3 indexes were not used…` + `[MEDIUM] …Please remove them if they are rarely or not used` | No native duplicate check and no index names printed; duplicates were flagged only because they had `0` scans. |
+| S03 (Unused indexes) | Yes (2/2) | `[WARN] 4 indexes were not used…` + `[MEDIUM] …remove them` | Count rose by exactly the 3 injected indexes with the right remedy; DBA must still query `pg_stat_user_indexes` for names. |
+| S04 (Table bloat) | No (0/2) | Nothing new; `[OK] autovacuum is activated` | Checks only global `autovacuum`; missed 162,000 dead tuples and table-level `autovacuum_enabled = false` on `orders`. |
+| S05 (Poor config) | Partial (1/2) | `[WARN] effective_cache_size < shared_buffer. This is inadequate…` | Flagged `effective_cache_size` with a concrete fix; `work_mem`, `max_wal_size`, and `checkpoint_timeout` appeared only as `[INFO]`. |
+| S06 (Slow seq scans) | No (0/2) | Nothing new | Catalog-level tool; does not parse SQL `WHERE` clauses or `Seq Scan` filter selectivity. |
+| S07 (Inefficient joins) | No (0/2) | Nothing new (`work_mem` 512 kB as `[INFO]` only) | Cannot inspect join strategies (`Nested Loop` vs. `Hash Join`) or type-cast index suppression. |
+| S08 (Sorting & temp files) | No (0/2) | Nothing new (`work_mem` 256 kB as `[INFO]` only) | No temp-file or `work_mem` warning emitted in the raw output. |
 
 ## 7. Ground-Truth Detection Score
 - **Score after cross-review: `4 / 16`** (S01 0, S02 1, S03 2, S04 0, S05 1, S06 0, S07 0, S08 0). See §13.
@@ -74,7 +76,7 @@
 - **Context-Insensitive Heuristics:** Applies static rule-of-thumb thresholds (e.g., flagging `log_min_duration_statement=0` as `[BAD]` and assuming `max_connections * work_mem * 1.5` worst-case RAM allocation) that can misjudge intentional observability setups or pooled workloads.
 
 ## 12. Final Assessment
-`postgresqltuner` is an ideal **first-pass configuration and catalog hygiene scanner** (`10/16`): in under two seconds, it reliably catches duplicate indexes (`S02`), unused indexes (`S03`), table bloat (`S04`), and severely misconfigured memory/checkpoint settings (`S05`) with zero licensing cost. However, because it has no visibility into query execution plans or Docker container cgroup boundaries, it must be paired with plan-level (`pgMustard`) and log-level (`pgBadger`) tools to diagnose query-specific bottlenecks (`S01`, `S06`–`S08`).
+`postgresqltuner` is a fast, zero-cost **first-pass catalog and configuration check** (**4/16** ground-truth detection score; **8/20** capability rating on the 1–5 scale). It was the only evaluated tool to flag unused indexes in `S03` (2/2) and emit a concrete configuration fix in `S05` (1/2), plus a partial unused-count signal in `S02` (1/2). However, it has no native duplicate-index check, no table-bloat check, no query-plan visibility (`S01`, `S06`–`S08`), and emits false alarms on healthy Linux Docker instances when run remotely from macOS. It must be paired with log-level (`pgBadger`) and plan-level (`pgMustard` / `dbForge`) tools.
 
 ## 13. Cross-Review Against the Raw Reports (P1, 2026-12-06)
 Method: each scenario report in `reports/tool_reports/postgresqltuner_s0*.txt` was compared line by line with
@@ -102,7 +104,7 @@ output that **differs from the baseline** and refers to the injected problem. Sa
 `[BAD] Some plan features are disabled: enable_partitionwise_*` (PostgreSQL defaults).
 
 **Environment.** The script ran on the P2 macOS host over TCP, so OS information (7.45 GB RAM, `darwin`) describes the host, not the container.
-The container itself had 3.8 GiB of RAM and 8 vCPUs (§2), which the script could not see.
+The `3.8 GiB` / `8` placeholders in §2 were never filled.
 
 **Capability ratings on the common 1–5 scale:** bottleneck identification 2, index analysis 2, tuning recommendations 2, reporting 2 (8/20).
 
