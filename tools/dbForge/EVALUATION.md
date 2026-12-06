@@ -3,7 +3,7 @@
 - Primary evaluator: P3 (Atika); group cross-review pending.
 - Vendor: Devart.
 - Category: Commercial desktop SQL IDE and visual query profiler.
-- Status: Preliminary observations documented; exact-scenario evidence and scoring pending.
+- Status: Official diagnostic probes reviewed; proposed score 4/16 pending group cross-review and final restoration confirmation.
 
 ## 1. Purpose and architecture
 The desktop client connects over TCP to the PostgreSQL server and presents query plans, operation costs and database objects interactively. PostgreSQL performs the query execution; the client displays the resulting information. This complements historical log analysis rather than replacing it.
@@ -41,8 +41,22 @@ These are preliminary demonstrations from the evaluator's recorded observations,
 | S07 inefficient joins | Region/segment aggregation showed hash join and scan costs. | Visual profiler | Hash join is not intrinsically inefficient; official type-cast and low-memory probes require matching evidence. |
 | S08 sorting and temporary files | Sort over 500,000 orders; manual EXPLAIN recorded external merge with 20,608 kB disk, then quicksort with session work_mem 64 MB. Recorded execution times 1040.986 and 849.501 ms. | Visual profiler and manual EXPLAIN | Single observations; not the formal Experiment 1 benchmark. |
 
-## 7. Ground-truth detection score
-Official shared-scenario score: pending / 16. Preliminary demonstration-only scores S01–S08: 1, 0, 0, 0, 0, 1, 1, 1 (4/16). These are not comparable to the official scenario scores because the queries and conditions differ. Zero means no native detection demonstrated in these examples, not proof of incapability. Proposed capability ratings (1–5), limited to observed features: bottleneck identification 3; index analysis 2; tuning recommendations 1; reporting 3. Rationale: useful plan-level diagnosis and manual index inspection; no verified specific automated advice; clear interactive views but no verified standalone exports or workload-wide reporting. Cross-review pending.
+## 7. Official diagnostic observations and detection score
+The selected common probes were inspected in dbForge. This is a diagnostic pass, not a replay of every workload statement or a repeated optimization benchmark. No specific native tuning recommendation was observed in the supplied evidence. Manual SQL does not earn native detection credit.
+
+| Scenario | Score (0–2) | Observations | Screenshot filenames |
+|---|---:|---|---|
+| S01 | 1 | Parallel scan 94.11% estimated cost; root 87.305 ms; 100 returned. | official_S01_plan.png; official_S01_top_operations.png |
+| S02 | 0 | Manual catalog SQL: three identical nonunique customer_id btree definitions; two duplicates each 3776 kB. | official_S02_duplicate_indexes.png |
+| S03 | 0 | Manual statistics SQL: three designated indexes with zero recorded scans, 7304 kB combined. Zero scans are window-specific. | official_S03_unused_indexes.png |
+| S04 | 0 | Manual pgstattuple: 500000 live, 159978 dead, 22.7% dead space, heap 148201472 bytes. | official_S04_table_bloat.png |
+| S05 | 0 | Manual settings: work_mem 256 kB, maintenance_work_mem 4 MB, effective_cache_size 64 MB, random_page_cost 4, max_wal_size 96 MB, checkpoint_timeout 60 s. Profiler root 414.994 ms with pagination warning; no configuration diagnosis demonstrated. | official_S05_configuration.png; official_S05_plan.png; official_S05_top_operations.png |
+| S06 | 1 | LOWER(email): scan 27.079 ms, estimated 100 vs actual 1. Corrected year probe: scan 94.43% cost, estimated 208 vs actual 12515 at displayed scan node; root 139.641 ms. | official_S06_email.png; official_S06_year.png |
+| S07 | 1 | Cast join root 134.333 ms, hash node 105.573 ms; second join root 366.003 ms, hash node 254.239 ms. No hash batch or spill evidence in these GUI screenshots. | official_S07_typecast_join.png; official_S07_hash_join.png |
+| S08 | 1 | OFFSET root 1545.675 ms; window root 922.129 ms. Manual database statistics show 6 temp files, 98 MB cumulative; not query-specific. | official_S08_offset_sort.png; official_S08_window_sort.png; official_S08_temp_files.png |
+| Total | 4/16 | Proposed, pending peer review | |
+
+S05 is conservatively scored zero because plan operators alone do not establish a configuration-specific symptom, and the warning concerned pagination, not tuning. S01/S05 earlier profiler observations have a pagination caveat; pagination was disabled for subsequent tests. S06 initially used a residual S03 index; the corrected screenshot replaces that observation. S07/S08 work_mem verification and final S08 restoration output were not supplied; do not claim independently verified settings or cleanup. The GUI evidence does not independently confirm every ground-truth condition. Proposed capabilities (1–5): bottleneck 3, index 2, recommendations 1, reporting 3 (9/20); useful plan views, manual index inspection, no verified actionable automated advice or standalone exports. Zero is lack of observed native detection, not a universal claim about the product.
 
 ## 8. Screenshots and raw outputs
 All screenshots are stored locally by the evaluator in `reports/screenshots/dbforge/` as PNG files. The uploaded WebP copies were reviewed. Evidence inventory:
@@ -75,7 +89,7 @@ Devart lists Express (free), Standard (starting at $89.95/year) and Professional
 - Preliminary demonstrations differ from official scenario probes in several cases; do not directly rank tools using unmatched conditions.
 
 ## 12. Final assessment
-dbForge is useful for interactive visualization and manual investigation, especially explaining query-plan changes. The available observations support this qualitative finding, not a final quantitative detection score. Complete the evidence inventory and common-scenario mapping before finalizing the cross-tool comparison. Formal optimization performance is reported separately in `experiments/optimization/EXPERIMENT3_FINDINGS.md`.
+dbForge is useful for interactive visualization and manual investigation, especially explaining query-plan changes. The selected official diagnostic observations support a proposed 4/16 under the strict group rubric, subject to peer review and the qualifications in section 7. Formal optimization performance is reported separately in `experiments/optimization/EXPERIMENT3_FINDINGS.md`.
 
 ## Vendor references
 - https://www.devart.com/dbforge/postgresql/studio/

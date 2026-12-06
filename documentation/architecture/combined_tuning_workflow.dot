@@ -1,0 +1,11 @@
+digraph G { rankdir=TB; label="Combined tuning workflow: evidence before recommendations"; graph [bgcolor="white", pad=.25, nodesep=.35, ranksep=.55, fontname="DejaVu Sans", fontsize=18, labelloc=t]; node [shape=box, style="rounded,filled", fillcolor="#eef4fa", color="#54718c", fontname="DejaVu Sans", fontsize=12, margin=".18,.12"]; edge [color="#526779", fontname="DejaVu Sans", fontsize=10]; start [label="Clean baseline and one active scenario"]; detect [label="Detect workload symptoms
+pgBadger + pg_stat_statements"]; plan [label="Diagnose query operators
+dbForge + pgMustard"]; catalog [label="Inspect configuration and indexes
+postgresqltuner + catalog SQL"]; compare [label="Compare findings with ground truth
+Separate native advice from manual inference"]; apply [label="Apply one controlled change
+Preserve query semantics"]; measure [label="Repeat before / after benchmarks
+TPS, latency, plans, buffers, temp blocks"]; decision [shape=diamond,label="Measured benefit
+and acceptable trade-offs?",fillcolor="#fff3dc"]; keep [label="Record supported recommendation
+and limitations",fillcolor="#e2efe6"]; reject [label="Reject or refine recommendation
+Record negative result"]; restore [label="Restore scenario and verify baseline
+Save evidence and review scores"]; start -> detect; detect -> plan; detect -> catalog; {rank=same; plan; catalog;} plan -> compare; catalog -> compare; compare -> apply -> measure -> decision; decision -> keep [label="Yes"]; decision -> reject [label="No"]; keep -> restore; reject -> restore; }
