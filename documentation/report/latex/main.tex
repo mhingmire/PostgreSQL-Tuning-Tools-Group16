@@ -1,8 +1,7 @@
 % =====================================================================
 %  PostgreSQL Tuning Tools -- Group 16 -- Final Report (IEEE format)
 %  Build: pdflatex -> bibtex -> pdflatex -> pdflatex (Overleaf does this).
-%  RED text marks results that are still pending (P2: postgresqltuner,
-%  Experiment 2, overhead). Search for \res and \todo before submitting.
+%  All results are final; no \res or \todo markers remain in the text.
 % =====================================================================
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
@@ -85,16 +84,20 @@ PostgreSQL and postgresqltuner, on one common footing. We built a reproducible \
 scored against this ground truth with one rubric (0--2 per scenario,
 maximum 16), its documented capabilities were reproduced, and the fixes
 the problems called for were measured three times before and after.
-pgMustard scored highest (7/16), followed by pgBadger (5/16) and dbForge
-(4/16) [\res{postgresqltuner: ?/16}]. Coverage followed each tool's data
-source: log analysis found the workload's dominant query (92\% of database
-time), plan analysis explained single queries, and none of these three tools
-reported duplicate or unused indexes. Measuring the fixes showed why
+pgMustard scored highest (7/16), followed by pgBadger (5/16), dbForge
+(4/16) and postgresqltuner (4/16), and no scenario was solved by more than
+one tool. Coverage followed each tool's data source: log analysis found the
+workload's dominant query (92\% of database time), plan analysis explained
+single queries, only the catalog-based postgresqltuner reported unused
+indexes, and no tool identified table bloat. Measuring the fixes showed why
 detection is not enough. A composite index raised throughput $20.1\times$,
 removing a type cast that no tool identified raised it $22\times$, and the
 standard remedy for sorts spilling to disk (more \code{work\_mem}) made one
-query 45\% slower. We conclude that the tools are complementary and that
-every recommendation should be verified by measurement.
+query 45\% slower. Dropping unused indexes made bulk inserts 37\% faster,
+whereas removing 25\% table bloat did not change scan time. Full statement
+logging, which pgBadger requires, lowered mean throughput by 4.6\%, less
+than the run-to-run variation. We conclude that the tools are complementary
+and that every recommendation should be verified by measurement.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -314,9 +317,10 @@ following their advice helps. We extend them in four ways:
   \item[\textbf{E3}] \emph{Identification versus recommendation.} For every
         tool we record separately whether it surfaced a symptom, named the
         root cause, and implied a fix that our measurements confirmed.
-  \item[\textbf{E4}] \emph{Cost of observation.} We quantify the throughput
-        cost of the logging that log analysis requires \todo{P2 overhead
-        experiment}.
+  \item[\textbf{E4}] \emph{Cost of observation.} We measure the throughput
+        and latency cost of the full statement logging that log analysis
+        requires, and the size and processing time of the logs it produces
+        (Section~\ref{sec:overhead}).
 \end{enumerate}
 
 % =====================================================================
@@ -1065,13 +1069,47 @@ a nested loop over 108 VIP customers, cutting buffer hits from 14{,}863 to
 3{,}371 and raising concurrent throughput $22\times$. This was the largest
 improvement in the project, for a cause none of the evaluated tools named.
 
-\subsection{Overhead}
-\todo{P2: TPS and latency under minimal, slow-query and full statement
-logging (3 runs each); cost of the logging pgBadger requires.} Two costs of
-full logging were measured directly. The log reached 364\,MB in one day,
-and generating one pgBadger report took 148\,s and 31\,MB of memory,
-independent of the length of the analysed window, because the entire file
-is parsed before time filtering.
+\subsection{Overhead}\label{sec:overhead}
+We ran the baseline workload under three logging profiles
+(Table~\ref{tab:overhead}). \emph{Minimal}: no statement logging and
+\code{track\_io\_timing} off. \emph{Slow-query}: statements over 200\,ms,
+checkpoints and lock waits logged, I/O timing on. \emph{Full}: every
+statement logged, as pgBadger requires. Each profile ran three times for
+60\,s with 10 clients, and the order of the profiles rotated between runs so
+that drift over time affected every profile equally.
+
+\begin{table}[t]
+\caption{Cost of Logging on the Baseline Workload (3 Runs $\times$ 60\,s)}
+\label{tab:overhead}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Profile & TPS & Per-run TPS & Avg (ms) & p95 (ms) \\
+\midrule
+Minimal    & $102.1\pm4.1$ & 100.5 / 106.8 / 99.1 & 98.0  & 145.6 \\
+Slow-query & $101.7\pm4.3$ & 98.4 / 106.6 / 100.2 & 98.4  & 145.4 \\
+Full       & $97.5\pm9.1$  & 96.3 / 107.1 / 89.1  & 103.2 & 164.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Slow-query logging changed throughput by $-0.4\%$. Full statement logging
+lowered mean throughput by 4.6\% and raised mean p95 latency by 13\%.
+Both differences are smaller than the run-to-run variation: the per-run
+throughput ranges of the minimal and full profiles overlap, and in the
+second run full logging was the fastest profile. With three runs, a
+throughput cost below about 5\% cannot be distinguished from noise on this
+system. A first run, on a different machine with a fixed profile order and 20\,s
+runs, is not used:
+its minimal-profile throughput fell from 143 to 115\,TPS across its own
+runs, so that drift, not logging, produced the 8\% difference it reported.
+
+The measurable costs of full logging lie outside query execution. The log
+reached 364\,MB in one day, and generating one pgBadger report took 148\,s
+and 31\,MB of memory, independent of the length of the analysed window,
+because the entire file is parsed before time filtering.
 
 % =====================================================================
 \section{Discussion}\label{sec:discussion}
@@ -1105,9 +1143,12 @@ implied (43\,MB for S08's v2).
 \textbf{Observability has a cost.} pgBadger's workload view depends on
 logging every statement. At a typical production threshold (e.g.\ 250\,ms)
 the S01 query, at 70\,ms per call, would not have been logged at all.
-\pg{}'s \code{pg\_stat\_statements} offers the same ranking continuously at
-lower cost, and full logging is best reserved for short diagnostic
-windows \todo{quantify with P2's overhead results}.
+On our workload, full logging cost 4.6\% of mean throughput, within
+run-to-run variation, but wrote 364\,MB of logs per day, each of which took
+148\,s to analyse. Its cost is therefore storage and analysis time more
+than throughput. \pg{}'s \code{pg\_stat\_statements} provides the same
+ranking continuously without writing a log entry per statement, so full
+logging is best reserved for short diagnostic windows.
 
 \textbf{A practical workflow.} The tools are complementary, not
 interchangeable (Fig.~\ref{fig:workflow}, Table~\ref{tab:matrix}).
@@ -1156,7 +1197,8 @@ Runtime cost        & low & logging$^{b}$ & none & none & none \\
 Licence             & free & free & paid$^{c}$ & paid & free \\
 \bottomrule
 \multicolumn{6}{@{}p{8cm}@{}}{\scriptsize $^{a}$via \code{pg\_stat\_statements}.
-$^{b}$full statement logging \todo{P2}. $^{c}$five free plans.}
+$^{b}$full statement logging: $-4.6\%$ mean TPS (within run variation),
+364\,MB of logs per day. $^{c}$five free plans.}
 \end{tabular}
 \end{table}
 
@@ -1255,8 +1297,12 @@ caches and fixed concurrency. This shows consistency (for S01 and S07 the
 before and after ranges do not overlap) but is insufficient for formal
 significance testing. Data and workload are synthetic, so production
 workloads with more query types and skewed distributions may behave
-differently. Full statement logging was enabled throughout, so absolute
-numbers include its overhead. Tool versions and prices are as observed in
+differently. Full statement logging was enabled during the baseline and
+experiments, so absolute numbers include its overhead, which
+Section~\ref{sec:overhead} places below the run-to-run variation.
+postgresqltuner was run from a macOS laptop against the container, so its
+operating-system checks describe the laptop, not the server; only its
+database-level output was scored. Tool versions and prices are as observed in
 November--December 2026. pgMustard was limited to five plans, its tip texts
 were judged by title and attached operation, and dbForge was evaluated with
 a trial edition. Experiment~3 isolated settings within sessions and is not
@@ -1296,10 +1342,12 @@ MD5 fingerprint) and the baseline within normal run-to-run variation.
 
 \section*{Author Contributions}
 A.~Hussain: workload design, comparison and visualization tooling, dbForge
-evaluation, cross-tool verification, Experiment~3. M.~Hingmire: laboratory
-infrastructure, benchmark harness, scenarios S01--S04, pgBadger and pgMustard evaluations,
-Experiment~1. J.~Bajaj: dataset generation, scenarios S05--S08,
-postgresqltuner evaluation, Experiment~2, overhead study. All authors
+evaluation, cross-tool comparison, Experiment~3. M.~Hingmire: laboratory
+infrastructure, benchmark harness, scenarios S01--S04, pgBadger and
+pgMustard evaluations, Experiment~1, cross-review of the postgresqltuner
+scores, the final Experiment~2 and overhead runs. J.~Bajaj: dataset
+generation, scenarios S05--S08, postgresqltuner evaluation, the first
+Experiment~2 and overhead runs and their measurement scripts. All authors
 reviewed the report.
 
 % =====================================================================

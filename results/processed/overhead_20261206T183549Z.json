@@ -1,0 +1,32 @@
+[
+  {
+    "profile": "minimal_obs",
+    "runs": 3,
+    "order": "interleaved",
+    "tps_mean": 102.149,
+    "tps_stddev": 4.12,
+    "tps_runs": "100.48 / 106.84 / 99.13",
+    "latency_avg_ms_mean": 98.001,
+    "latency_p95_ms_mean": 145.615
+  },
+  {
+    "profile": "stats_and_slow_logs",
+    "runs": 3,
+    "order": "interleaved",
+    "tps_mean": 101.729,
+    "tps_stddev": 4.347,
+    "tps_runs": "98.37 / 106.64 / 100.18",
+    "latency_avg_ms_mean": 98.418,
+    "latency_p95_ms_mean": 145.369
+  },
+  {
+    "profile": "full_pgbadger_logging",
+    "runs": 3,
+    "order": "interleaved",
+    "tps_mean": 97.462,
+    "tps_stddev": 9.073,
+    "tps_runs": "96.25 / 107.08 / 89.05",
+    "latency_avg_ms_mean": 103.191,
+    "latency_p95_ms_mean": 164.477
+  }
+]

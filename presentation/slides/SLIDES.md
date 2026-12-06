@@ -1,6 +1,6 @@
 # Presentation Slides – Group 16: PostgreSQL Tuning Tools
 
-Slide-by-slide content for a ~15-minute talk plus demo. Each slide lists the speaker, the on-slide text (keep it this short), the visual, and speaker notes (what to say; not on the slide). Slides marked **[P2]** need Jasnav's results.
+Slide-by-slide content for a ~15-minute talk plus demo. Each slide lists the speaker, the on-slide text (keep it this short), the visual, and speaker notes (what to say; not on the slide). All slides are final.
 
 Speakers: **M** = Mrida (P1), **A** = Atika (P3), **J** = Jasnav (P2).
 
@@ -38,7 +38,7 @@ Speakers: **M** = Mrida (P1), **A** = Atika (P3), **J** = Jasnav (P2).
 1. 8 problems created on purpose → known right answer
 2. Same 0–2 score per problem for every tool (max 16)
 3. Applied the fixes and measured 3× before and after
-4. Measured the cost of the logging tools need **[P2]**
+4. Measured the cost of the logging pgBadger needs (−4.6% TPS, within noise; 364 MB/day)
 **Notes:** Points 1 and 3 are our main extensions. Detection alone isn't enough; we checked whether the advice actually works.
 
 ### 5. The lab (M)
@@ -98,15 +98,21 @@ setup → probe → run tools → restore, one at a time
 **Visual:** `reports/screenshots/dbforge/official_S07_typecast_join.png`
 **Notes:** Convenient for investigation; every diagnosis still came from the person reading the plan.
 
-### 11. postgresqltuner **[P2]** (J)
-**On slide:** setup in Docker · what it saw · score **?/16**
-**Notes:** Key question for the audience: does it catch S02–S05, which the other three missed?
+### 11. postgresqltuner: a one-second audit (J)
+**On slide:**
+- S03: "remove unused indexes" → dropping them made inserts **37% faster**
+- S02: duplicates flagged only as *unused* · S05: 1 of 6 bad settings
+- Missed S01, S04 (said "autovacuum activated" while it was off), S06–S08
+- 4 false alarms on the healthy baseline · **4/16**
+**Visual:** excerpt of `tools/postgresqltuner/raw_outputs/` (S03 report, unused-index lines)
+**Notes:** The only tool that reported anything for the index-catalog scenarios. Scored only on output that differs from its baseline report. Run from a laptop, its operating-system checks describe the laptop, not the container.
 
 ### 12. Side by side (A)
 **On slide:** detection table (S01–S08 × 4 tools) — as a heat-map
+- pgMustard **7** · pgBadger **5** · dbForge **4** · postgresqltuner **4** (of 16)
 - Coverage follows the data source
-- **S02/S03 missed by all three** evaluated tools
-**Visual:** heat-map of `experiments/tool_evaluations/ground_truth_matrix.md` (build once P2's column is in)
+- **No scenario solved by more than one tool**; S04 bloat solved by none
+**Visual:** heat-map of `experiments/tool_evaluations/ground_truth_matrix.md`
 **Notes:** Logs → workload symptoms; plans → single-query causes; catalog problems need catalog access.
 
 ### 13. Experiment 1: does the advice work? (M)
@@ -117,9 +123,12 @@ setup → probe → run tools → restore, one at a time
 **Visual:** `reports/figures/experiment1/s08_conditions.png` (and `s01_workload_tps_p95.png` if space)
 **Notes:** The textbook fix for a disk spill failed. The spill was a symptom; the cost was the sort itself. Without a before/after measurement we'd have called work_mem a success.
 
-### 14. Experiment 2 **[P2]** (J)
-**On slide:** duplicate/unused index removal and VACUUM — before/after results
-**Notes:** **[P2]**
+### 14. Experiment 2: indexes cost writes, bloat costs space (J)
+**On slide:**
+- Drop 2 duplicate indexes: 20k-row insert **643 → 477 ms (−26%)**, WAL −41%
+- Drop 3 unused indexes: **726 → 457 ms (−37%)**, WAL −33%
+- `VACUUM FULL` on bloat: heap **−25%**, scan time **unchanged** (91 → 89 ms)
+**Notes:** We measure each problem where it costs: extra indexes slow writes, not reads. Bloat cost storage and buffers but no time, because the table fits in memory. The first run of this experiment was discarded: a leftover S01 index inflated the "after" results 68×.
 
 ### 15. Experiment 3: config, scans, joins (A)
 **On slide:**
@@ -130,9 +139,13 @@ setup → probe → run tools → restore, one at a time
 **Visual:** `reports/figures/experiment3/concurrent_tps.png`
 **Notes:** The biggest win in the whole project was a cause **no tool named**.
 
-### 16. Cost of watching **[P2]** (J)
-**On slide:** TPS with minimal / slow-query / full logging
-**Notes:** **[P2]** Link back to pgBadger needing full logging.
+### 16. Cost of watching (J)
+**On slide:**
+- TPS: minimal **102.1** · slow-query **101.7** · full logging **97.5** (3 × 60 s, rotated order)
+- Full logging: −4.6% TPS, +13% p95, **within run-to-run noise**
+- Real cost: **364 MB of logs/day**, **148 s per pgBadger report**
+**Visual:** Table XV of the report (three-row table)
+**Notes:** pgBadger needs every statement logged. On our system that barely touched throughput; the cost is disk and analysis time. A first run showed −8%, but its baseline itself drifted from 143 to 115 TPS, so we re-ran with the order rotated.
 
 ### 17. What we'd tell a DBA (M)
 **On slide:**
