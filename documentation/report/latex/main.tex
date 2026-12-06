@@ -1225,12 +1225,12 @@ Diagnosing this was the slowest part of its setup.
 day and made each report take about 2.5 minutes, even for a 15-second
 window.
 
-\textbf{Two servers on one port.} On two team members' machines a Windows
-installation of \pg{} also listened on port 5432. GUI clients connected to
-it and reported ``password authentication failed'' for a correct password,
-while our scripts, which execute inside the container, worked normally. We
-stopped the Windows service on one machine and remapped the container to
-port 5433 on the other.
+\textbf{Two servers on one port.} On all three machines a local
+installation of \pg{} (a Windows service on two, Homebrew on macOS) also
+listened on port 5432. GUI clients connected to it and reported ``password
+authentication failed'' for a correct password, while our scripts, which
+execute inside the container, worked normally. We stopped the local service
+on two machines and remapped the container to port 5433 on the third.
 
 \textbf{Trial limits shaped the evaluation.} pgMustard's five free reviews
 forced a choice of scenarios and left none for control plans. dbForge's

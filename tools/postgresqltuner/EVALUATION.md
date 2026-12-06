@@ -102,7 +102,7 @@ output that **differs from the baseline** and refers to the injected problem. Sa
 `[BAD] Some plan features are disabled: enable_partitionwise_*` (PostgreSQL defaults).
 
 **Environment.** The script ran on the P2 macOS host over TCP, so OS information (7.45 GB RAM, `darwin`) describes the host, not the container.
-The `3.8 GiB` / `8` placeholders in §2 were never filled.
+The container itself had 3.8 GiB of RAM and 8 vCPUs (§2), which the script could not see.
 
 **Capability ratings on the common 1–5 scale:** bottleneck identification 2, index analysis 2, tuning recommendations 2, reporting 2 (8/20).
 
