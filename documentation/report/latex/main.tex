@@ -691,7 +691,7 @@ by total time (55.3\,s over 780 calls), although each call averages only
 correct operation in all five submitted plans (S01, S04, S06, S07, S08; S02,
 S03 and S05 are not visible in a single plan). In S01, \emph{Index
 Potential} (5.0 stars) on the sequential scan that discarded 166{,}035
-rows pointed to the index that later gave a $46.5\times$ speed-up. In S08
+rows pointed to the index that later gave a $46.6\times$ speed-up. In S08
 its three tips, \emph{Rows Discarded} (the deep \code{OFFSET}), \emph{Index
 Potential} on the sort and \emph{Operation on Disk}, were all genuine, and
 their order matched our measurements (Section~\ref{sec:exp1}). The weaker
@@ -820,7 +820,7 @@ workload, consistent with pgBadger's 92\% attribution.
 \toprule
 Query & Before & After & Speed-up & Buffers \\
 \midrule
-Q1 RETURNED  & 49.58\,$\pm$\,6.04 & \textbf{1.07\,$\pm$\,0.05} & \textbf{46.5$\times$} & 13{,}601$\rightarrow$104 \\
+Q1 RETURNED  & 49.58\,$\pm$\,6.04 & \textbf{1.07\,$\pm$\,0.05} & \textbf{46.6$\times$} & 13{,}601$\rightarrow$104 \\
 Q2 CANCELLED & 55.01\,$\pm$\,5.44 & 36.04\,$\pm$\,3.48 & 1.5$\times$ & 13{,}527$\rightarrow$15{,}011 \\
 Q3 PENDING   & 51.76\,$\pm$\,5.56 & 5.77\,$\pm$\,0.20 & 9.0$\times$ & 13{,}527$\rightarrow$882 \\
 \bottomrule
@@ -1346,7 +1346,10 @@ identical on the two x86-64 team machines. On the third, an Apple Silicon
 machine, all columns matched except the sub-second part of
 \code{order\_date}, which floating-point rounding computes differently on
 that architecture. No query in this study depends on sub-second
-timestamps.
+timestamps. An automated suite of 30 tests checks the
+measurement code, verifies that every scenario's restore script undoes its
+setup, recomputes each headline number in this report from the stored
+results, and confirms the live laboratory's data and clean state.
 
 \section*{Author Contributions}
 A.~Hussain: workload design, comparison and visualization tooling, dbForge

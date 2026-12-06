@@ -23,7 +23,7 @@
 ### 2.1 Query level (mean of 3 run-means, ms; ± = std-dev across runs; p95 over all 15 executions)
 | Query | Before (Seq Scan) | After (Index Scan) | Speed-up | Rows removed by filter | Buffers |
 |---|---:|---:|---:|---|---|
-| Q1 `RETURNED` since 2025, top 100 | 49.58 ± 6.04 (p95 57.5) | **1.07 ± 0.05** (p95 1.19) | **46.5×** | 166,035 → 0 | 13,601 → 104 |
+| Q1 `RETURNED` since 2025, top 100 | 49.58 ± 6.04 (p95 57.5) | **1.07 ± 0.05** (p95 1.19) | **46.6×** | 166,035 → 0 | 13,601 → 104 |
 | Q2 `CANCELLED` + priority aggregate | 55.01 ± 5.44 (p95 73.6) | **36.04 ± 3.48** (p95 44.0) | 1.5× | 166,275 → 13,760 | 13,527 → 15,011 |
 | Q3 `PENDING` in June 2024 | 51.76 ± 5.56 (p95 59.8) | **5.77 ± 0.20** (p95 6.03) | 9.0× | 166,375 → 0 | 13,527 → 882 |
 
@@ -69,7 +69,7 @@ Plan changes in v2:
 ## 4. Did the Expected Improvement Occur?
 | Scenario | Expected | Observed |
 |---|---|---|
-| S01 | Index scan replaces seq scan; large latency/TPS gain | **Yes.** Q1 46.5×, workload TPS 20.1×, p95 latency −96.2% |
+| S01 | Index scan replaces seq scan; large latency/TPS gain | **Yes.** Q1 46.6×, workload TPS 20.1×, p95 latency −96.2% |
 | S08 v1 (`work_mem` 32MB) | Spills disappear, queries faster | **No.** Q1 still spills and is slower; Q2 spill removed with no speed-up |
 | S08 v2 (indexes) | Sorts avoided | **Yes.** 1.9–2.9× faster than baseline, 0 temp files |
 
