@@ -1,4 +1,4 @@
-# P3 final peer review — 2d1ac213
+# P3 final peer review — 1e4cb092
 
 The latest committed cross-tool comparison and observed score CSV supersede earlier proposals. P3 preserves those team-agreed files rather than changing the score again.
 

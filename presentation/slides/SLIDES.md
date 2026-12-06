@@ -1,6 +1,6 @@
 # Final slide outline — Group 16
 
-Authoritative deck: `Group16_PostgreSQL_Final.pptx`. Full dialogue and timing: `FINAL_SPEAKING_SCRIPT.md`. Main slides 1–19, backup slides 20–23. Source commit 2d1ac213.
+Authoritative deck: `Group16_PostgreSQL_Final.pptx`. Full dialogue and timing: `FINAL_SPEAKING_SCRIPT.md`. Main slides 1–19, backup slides 20–23. Source commit 1e4cb092.
 
 1. **PostgreSQL
 under pressure** — Mrida | 0:25
@@ -25,4 +25,4 @@ under pressure** — Mrida | 0:25
 20. **Experiment 3: concurrent results in full** — Backup. The three tested concurrent cases have different query costs and are not ranked by absolute TPS. The query-level and concurrent tests are separate.
 21. **Peer review changed the interpretation** — Backup: final score 4/16 for postgresqltuner; canonical Experiment 2 replaces confounded original measurements.
 22. **Reproduce the study from the repository** — Backup. The repository is the reproducibility package. The recording link must be added separately after the group records its presentation.
-23. **References and presentation plan** — Backup: latest archive commit 2d1ac213. Rehearse and record; upload presentation link separately.
+23. **References and presentation plan** — Backup: latest archive commit 1e4cb092. Rehearse and record; upload presentation link separately.

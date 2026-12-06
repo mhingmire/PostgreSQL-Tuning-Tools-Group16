@@ -1,6 +1,6 @@
 # P3 final integration and verification
 
-Base archive commit: `2d1ac21353c31f5a10a14b4b8bba10c26181a201`.
+Base archive commit: `1e4cb0948de007ab210572258ec01ba19ffa9d6e`.
 
 ## Offline checks completed
 - `python -m unittest discover -s tests -q`: 5/5 passed.

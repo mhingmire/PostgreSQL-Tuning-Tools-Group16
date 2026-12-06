@@ -2,7 +2,7 @@
 
 **Target duration: 14 minutes 10 seconds, including demo.** Add a short transition buffer; rehearse to stay below 15 minutes. Slides 20–23 are backup only.
 
-Source: finalbranch archive 2d1ac213. Bracketed demo actions are not spoken. The live timing is illustrative; use actual output.
+Source: finalbranch archive 1e4cb092. Bracketed demo actions are not spoken. The live timing is illustrative; use actual output.
 
 ## Slide 1 — Mrida (0:25)
 

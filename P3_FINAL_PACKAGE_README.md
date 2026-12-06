@@ -1,5 +1,5 @@
 # P3 final completion package
-Base: 2d1ac21353c31f5a10a14b4b8bba10c26181a201. Extract ONLY if HEAD matches this base and working tree is clean. If newer commits exist, reconcile changes first. This is a targeted overlay, not the whole repository. It does not replace raw results, teammates' evaluations, or agreed detection matrices. The report source is updated, not the stale PDF preview. See documentation/reproducibility/P3_FINAL_CHECKS.md.
+Base: 1e4cb0948de007ab210572258ec01ba19ffa9d6e. Extract ONLY if HEAD matches this base and working tree is clean. If newer commits exist, reconcile changes first. This is a targeted overlay, not the whole repository. It does not replace raw results, teammates' evaluations, or agreed detection matrices. The report source is updated, not the stale PDF preview. See documentation/reproducibility/P3_FINAL_CHECKS.md.
 
 Files included:
 documentation/methodology/P3_CHALLENGES_LOG.md

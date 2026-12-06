@@ -60,7 +60,7 @@ customers|20000|50080255|bc9ab82f458241dcd58d2351f1f65754|0
 | Jasnav (P2) | `3d83c5bb…929a` | `bc9ab82f…1754` | yes to the second; `order_date` differs below one second (Apple Silicon; see note) | 2026-12-06 |
 
 ## 7. Clean-Environment Test Record
-**2026-12-06, P1 machine (Windows 11, Docker Desktop 29.9.3).** Fresh `git clone` of `finalbranch` at `4b33a67` into an empty folder, new `.env` from `.env.example`, and a separate container and volume (port 5434) so the existing lab was not reused. Steps 3–6 followed exactly as written above.
+**2026-12-06, P1 machine (Windows 11, Docker Desktop 29.9.3).** Fresh `git clone` of `finalbranch` at `c2540a8` into an empty folder, new `.env` from `.env.example`, and a separate container and volume (port 5434) so the existing lab was not reused. Steps 3–6 followed exactly as written above.
 
 | Check | Expected | Result |
 |---|---|---|
