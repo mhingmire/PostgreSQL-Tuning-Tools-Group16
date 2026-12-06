@@ -37,7 +37,7 @@
 | S01 (Missing index) | No (0/2) | `[WARN] 1 indexes were not used` (baseline `pg_stat_reset()` artefact) | Blind to missing indexes; requires query-plan or workload analysis (`pgMustard` / `pgBadger`). |
 | S02 (Duplicate indexes) | Partial (1/2) | `[WARN] 3 indexes were not used…` + `[MEDIUM] …Please remove them if they are rarely or not used` | No native duplicate check and no index names printed; duplicates were flagged only because they had `0` scans. |
 | S03 (Unused indexes) | Yes (2/2) | `[WARN] 4 indexes were not used…` + `[MEDIUM] …remove them` | Count rose by exactly the 3 injected indexes with the right remedy; DBA must still query `pg_stat_user_indexes` for names. |
-| S04 (Table bloat) | No (0/2) | Nothing new; `[OK] autovacuum is activated` | Checks only global `autovacuum`; missed 162,000 dead tuples and table-level `autovacuum_enabled = false` on `orders`. |
+| S04 (Table bloat) | No (0/2) | Nothing new; `[OK] autovacuum is activated` | Checks only global `autovacuum`; missed about 160,000 dead tuples (120,000 updated + 40,000 deleted rows; 159,837 measured in Experiment 2) and table-level `autovacuum_enabled = false` on `orders`. |
 | S05 (Poor config) | Partial (1/2) | `[WARN] effective_cache_size < shared_buffer. This is inadequate…` | Flagged `effective_cache_size` with a concrete fix; `work_mem`, `max_wal_size`, and `checkpoint_timeout` appeared only as `[INFO]`. |
 | S06 (Slow seq scans) | No (0/2) | Nothing new | Catalog-level tool; does not parse SQL `WHERE` clauses or `Seq Scan` filter selectivity. |
 | S07 (Inefficient joins) | No (0/2) | Nothing new (`work_mem` 512 kB as `[INFO]` only) | Cannot inspect join strategies (`Nested Loop` vs. `Hash Join`) or type-cast index suppression. |
@@ -104,7 +104,7 @@ output that **differs from the baseline** and refers to the injected problem. Sa
 `[BAD] Some plan features are disabled: enable_partitionwise_*` (PostgreSQL defaults).
 
 **Environment.** The script ran on the P2 macOS host over TCP, so OS information (7.45 GB RAM, `darwin`) describes the host, not the container.
-The `3.8 GiB` / `8` placeholders in §2 were never filled.
+The container itself had 3.8 GiB of RAM and 8 vCPUs (§2), which the script could not see.
 
 **Capability ratings on the common 1–5 scale:** bottleneck identification 2, index analysis 2, tuning recommendations 2, reporting 2 (8/20).
 
