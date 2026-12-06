@@ -1,8 +1,10 @@
-       index_name       | index_size |                                index_definition                                
-------------------------+------------+--------------------------------------------------------------------------------
- orders_pkey            | 11 MB      | CREATE UNIQUE INDEX orders_pkey ON public.orders USING btree (order_id)
- idx_orders_customer_id | 4712 kB    | CREATE INDEX idx_orders_customer_id ON public.orders USING btree (customer_id)
-(2 rows)
+        index_name         | index_size |                                 index_definition                                  
+---------------------------+------------+-----------------------------------------------------------------------------------
+ orders_pkey               | 11 MB      | CREATE UNIQUE INDEX orders_pkey ON public.orders USING btree (order_id)
+ idx_orders_customer_id    | 3776 kB    | CREATE INDEX idx_orders_customer_id ON public.orders USING btree (customer_id)
+ idx_orders_customer_dup_a | 3776 kB    | CREATE INDEX idx_orders_customer_dup_a ON public.orders USING btree (customer_id)
+ idx_orders_customer_dup_b | 3776 kB    | CREATE INDEX idx_orders_customer_dup_b ON public.orders USING btree (customer_id)
+(4 rows)
 
 BEGIN
 INSERT 0 2000

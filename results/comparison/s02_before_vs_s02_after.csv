@@ -1,0 +1,8 @@
+metric,unit,direction,before,after,delta_pct,status,before_stddev,after_stddev,improved
+TPS,transactions/s,higher,131.109,8904.321,6691.5406,improved,9.2129,920.9174,True
+Average latency,ms,lower,76.534,1.131,-98.5222,improved,5.5873,0.1104,True
+Mean of run p95 latencies,ms,lower,122.599,1.728,-98.5905,improved,8.55,0.3257,True
+Cache hit ratio,%,higher,99.676,99.999,0.324,improved,,,True
+Shared blocks hit,blocks/run,context,54259189.3,17985208.3,-66.8532,context-dependent,,,
+Shared blocks read,blocks/run,context,184812.3,188.0,-99.8983,context-dependent,,,
+Temporary bytes,bytes/run,context,0.0,0.0,,unchanged,,,

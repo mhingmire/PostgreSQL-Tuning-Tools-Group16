@@ -153,7 +153,10 @@
          250 | Alex Brown 250      |          25
 (151 rows)
 
- table_name | index_name | idx_scan | index_size 
-------------+------------+----------+------------
-(0 rows)
+ table_name |            index_name             | idx_scan | index_size 
+------------+-----------------------------------+----------+------------
+ orders     | idx_orders_region_priority_unused |        0 | 3424 kB
+ orders     | idx_orders_payment_method_unused  |        0 | 3408 kB
+ customers  | idx_customers_phone_unused        |        0 | 472 kB
+(3 rows)
 

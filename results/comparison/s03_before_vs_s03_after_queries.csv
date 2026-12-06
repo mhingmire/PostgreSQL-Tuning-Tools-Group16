@@ -1,0 +1,7 @@
+query_id,before_ms,after_ms,delta_pct,status,before_stddev,after_stddev,before_blks_read,after_blks_read
+Q1_status_date_filter,27.112,0.542,-98.0009,improved,3.447,0.078,0.0,0.1
+Q2_priority_cancelled_agg,20.76,0.923,-95.5539,improved,2.235,0.543,0.0,8.3
+Q3_region_segment_join,53.659,59.585,11.0438,regressed,7.01,6.606,0.0,0.0
+Q4_customer_email_lookup,0.514,0.069,-86.5759,improved,0.786,0.006,0.0,0.0
+Q5_region_top_orders_sort,23.932,1.022,-95.7296,improved,1.841,0.388,9.8,0.4
+Q6_vip_top_spenders,6.403,4.952,-22.6613,improved,0.297,0.643,0.0,0.0

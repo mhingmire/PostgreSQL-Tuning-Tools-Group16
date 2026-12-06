@@ -1,0 +1,23 @@
+[
+  {
+    "profile": "minimal_obs",
+    "runs": 3,
+    "tps_mean": 130.211,
+    "latency_avg_ms_mean": 77.456,
+    "latency_p95_ms_mean": 128.368
+  },
+  {
+    "profile": "stats_and_slow_logs",
+    "runs": 3,
+    "tps_mean": 121.263,
+    "latency_avg_ms_mean": 82.478,
+    "latency_p95_ms_mean": 136.473
+  },
+  {
+    "profile": "full_pgbadger_logging",
+    "runs": 3,
+    "tps_mean": 119.38,
+    "latency_avg_ms_mean": 83.941,
+    "latency_p95_ms_mean": 134.262
+  }
+]

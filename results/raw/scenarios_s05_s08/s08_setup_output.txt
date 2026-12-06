@@ -1,0 +1,16 @@
+ALTER SYSTEM
+ pg_reload_conf 
+----------------
+ t
+(1 row)
+
+ pg_stat_reset 
+---------------
+ 
+(1 row)
+
+   pg_stat_statements_reset    
+-------------------------------
+ 2026-12-06 14:53:01.062817+00
+(1 row)
+

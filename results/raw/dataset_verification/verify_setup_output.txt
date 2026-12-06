@@ -1,0 +1,39 @@
+                                                      postgres_version                                                      
+----------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+      extname       | extversion 
+--------------------+------------
+ pg_buffercache     | 1.5
+ pg_stat_statements | 1.11
+ pgstattuple        | 1.5
+(3 rows)
+
+            name            |                     setting                     | unit |       source       
+----------------------------+-------------------------------------------------+------+--------------------
+ effective_cache_size       | 98304                                           | 8kB  | configuration file
+ log_checkpoints            | on                                              |      | configuration file
+ log_directory              | log                                             |      | configuration file
+ logging_collector          | on                                              |      | configuration file
+ log_line_prefix            | %t [%p]: [%l-1] user=%u,db=%d,app=%a,client=%h  |      | configuration file
+ log_lock_waits             | on                                              |      | configuration file
+ log_min_duration_statement | 0                                               | ms   | configuration file
+ log_temp_files             | 0                                               | kB   | configuration file
+ random_page_cost           | 1.1                                             |      | configuration file
+ shared_buffers             | 32768                                           | 8kB  | configuration file
+ shared_preload_libraries   | pg_stat_statements                              |      | configuration file
+ track_io_timing            | on                                              |      | configuration file
+ work_mem                   | 4096                                            | kB   | configuration file
+(13 rows)
+
+    table_name    | estimated_rows | total_size 
+------------------+----------------+------------
+ customers        |          20000 | 5400 kB
+ orders           |         500000 | 120 MB
+ pgbench_accounts |        5000048 | 748 MB
+ pgbench_branches |             50 | 24 kB
+ pgbench_history  |              0 | 0 bytes
+ pgbench_tellers  |            500 | 56 kB
+(6 rows)
+

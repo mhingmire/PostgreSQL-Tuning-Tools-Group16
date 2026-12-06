@@ -1,0 +1,102 @@
+postgresqltuner.pl version 1.0.1
+[32m[OK]      [0mI can invoke executables
+Connecting to localhost:5432 database tuning_lab as user 'projectuser'...
+[32m[OK]      [0mThe user account used by me for reporting has superuser rights on this PostgreSQL instance
+[37m=====  OS information  =====[0m
+[36m[UNKNOWN] [0mNo information on memory overcommitment on MacOS
+[36m[UNKNOWN] [0mNo I/O scheduler information on MacOS
+[37m=====  General instance informations  =====[0m
+[37m-----  PostgreSQL version  -----[0m
+[32m[OK]      [0mYou are using the latest PostreSQL major version (17.12 (Debian 17.12-1.pgdg13+1))
+[37m-----  Uptime  -----[0m
+[33m[WARN]    [0mUptime less than 1 day.  This report may be inaccurate
+[37m-----  Databases  -----[0m
+[37m-----  Extensions  -----[0m
+[32m[OK]      [0mExtension pg_stat_statements is enabled
+[37m-----  Users  -----[0m
+[32m[OK]      [0mNo user account will expire in less than 7 days
+[32m[OK]      [0mNo user with password=username
+[32m[OK]      [0mPassword encryption enabled
+[37m-----  Connection information  -----[0m
+[37m-----  Memory usage  -----[0m
+[33m[WARN]    [0mmaintenance_work_mem is less or equal to its default value.  Increase it to reduce maintenance tasks duration
+[33m[WARN]    [0mThe declared buffercache size ( effective_cache_size - shared_buffers ) is less than 4GB.  effective_cache_size value is probably inadequate.  It must be (shared buffers) + (size in bytes of the kernel's storage buffercache that will be used for PostgreSQL data files)
+[33m[WARN]    [0mIncrease shared_buffers to let PostgreSQL directly use more memory, especially if the machine is dedicated to PostgreSQL
+[37m-----  Huge Pages  -----[0m
+[36m[UNKNOWN] [0mNo Huge Pages on this OS
+[37m-----  Logs  -----[0m
+[32m[OK]      [0mlog_hostname is off: no reverse DNS lookup latency
+[32m[OK]      [0mlog_statement=none
+[37m-----  Two-phase commit  -----[0m
+[32m[OK]      [0mCurrently there is no two-phase commit transaction
+[37m-----  Autovacuum  -----[0m
+[32m[OK]      [0mautovacuum is activated
+[37m-----  Checkpoint  -----[0m
+[32m[OK]      [0mcheckpoint_completion_target (0.9) OK
+[37m-----  Storage  -----[0m
+[32m[OK]      [0mfsync is on
+[32m[OK]      [0msynchronize_seqscans is on
+[37m-----  WAL  -----[0m
+[37m-----  Planner  -----[0m
+[33m[WARN]    [0mSome I/O cost settings are not set to their default value: random_page_cost.  This may lead the planner to create suboptimal plans
+[36m[UNKNOWN] [0mI have no information about the rotational/SSD storage: I'm unable to check random_page_cost and seq_page_cost settings
+[37m=====  Database information for database tuning_lab  =====[0m
+[37m-----  Database size  -----[0m
+[37m-----  Tablespace location  -----[0m
+[32m[OK]      [0mNo tablespace in PGDATA
+[37m-----  Shared buffer hit rate  -----[0m
+[32m[OK]      [0mThis is very good (if this PostgreSQL instance was recently used as it usually is, and was not stopped since)
+[37m-----  Indexes  -----[0m
+[32m[OK]      [0mNo invalid index
+[33m[WARN]    [0m4 indexes were not used since the last statistics run
+[37m-----  Procedures  -----[0m
+[33m[WARN]    [0m12 user procedures do not have custom cost and rows settings
+
+[37m=====  Configuration advice  =====[0m
+[37m-----  index  -----[0m
+[33m[MEDIUM] You have unused indexes in the database since the last statistics run.  Please remove them if they are rarely or not used
+[0m[37m-----  proc  -----[0m
+[35m[LOW] You have custom procedures with default cost and rows setting.  Reconfigure them with specific values to help the planner
+[0m[37m-----  storage  -----[0m
+[31m[HIGH] set wal_sync_method to fsync_writethrough to on.  Otherwise, the write-back cache may prevent recovery after a crash
+[0m
+[37m[INFO]    [0mOS: darwin Version: 24.0 Arch: darwin-thread-multi-2level
+[37m[INFO]    [0mOS total memory: 7.46 GB
+[37m[INFO]    [0mRunning (probably) directly on a physical machine
+[37m[INFO]    [0mService uptime:  01h 23m 24s
+[37m[INFO]    [0mDatabase count (except templates): 2
+[37m[INFO]    [0mDatabase list (except templates): postgres tuning_lab
+[37m[INFO]    [0mNumber of activated extensions: 4
+[37m[INFO]    [0mActivated extensions: plpgsql pg_stat_statements pgstattuple pg_buffercache
+[37m[INFO]    [0mmax_connections: 100
+[37m[INFO]    [0mCurrent used connections: 6 (6.00%)
+[37m[INFO]    [0m3 connections are reserved for super user (3.00%)
+[37m[INFO]    [0mAverage connection age:  01h 09m 30s
+[37m[INFO]    [0mConfigured work_mem: 4.00 MB
+[37m[INFO]    [0mUsing an average ratio of work_mem buffers by connection of 150% (use --wmp to change it)
+[37m[INFO]    [0mTotal work_mem (per connection): 6.00 MB
+[37m[INFO]    [0mshared_buffers: 256.00 MB
+[37m[INFO]    [0mTrack activity reserved size: 0.00 B
+[37m[INFO]    [0mMax memory usage:
+		  shared_buffers (256.00 MB)
+		+ max_connections * work_mem * average_work_mem_buffers_per_connection (100 * 4.00 MB * 150 / 100 = 600.00 MB)
+		+ autovacuum_max_workers * maintenance_work_mem (3 * 64.00 MB = 192.00 MB)
+		+ track activity size (0.00 B)
+		= 1.02 GB
+[37m[INFO]    [0meffective_cache_size: 768.00 MB
+[37m[INFO]    [0mCumulated size of all databases: 909.49 MB
+[37m[INFO]    [0mPostgreSQL maximum amount of memory used: 13.73% of system RAM
+[37m[INFO]    [0mPostgreSQL will not use more than 60% of the amount of RAM.  On a dedicated host you may increase PostgreSQL shared_buffers, as it may improve performance
+[37m[INFO]    [0mmax memory usage + effective_cache_size - shared_buffers is 20.43% of the amount of RAM
+[31m[BAD]     [0mlog_min_duration_statement=0: any request during less than 1 sec will be written in log.  It may be storage-intensive (I/O and space)
+[37m[INFO]    [0mautovacuum_max_workers: 3
+[37m[INFO]    [0mGiven those settings PostgreSQL may (depending on its workload) ask the kernel to write (to the storage) up to 1024.00 MB in a timeframe lasting 270 seconds <=> 3.79 MB bytes/second during this timeframe.  You may want to check that your storage is able to cope with this, along with all other I/O (non-writing queries, other software...) operations potentially active during this timeframe.  If this seems inadequate check max_wal_size, checkpoint_timeout and checkpoint_completion_target
+[31m[BAD]     [0mwal_sync_method is fdatasync.  Settings other than fsync_writethrough may lead to loss of data after a crash, DANGER!
+[31m[BAD]     [0mSome plan features are disabled: enable_partitionwise_aggregate,enable_partitionwise_join
+[37m[INFO]    [0mDatabase tuning_lab total size: 887.55 MB
+[37m[INFO]    [0mDatabase tuning_lab tables size: 753.77 MB (84.93%)
+[37m[INFO]    [0mDatabase tuning_lab indexes size: 133.78 MB (15.07%)
+[37m[INFO]    [0mshared_buffer_heap_hit_rate: 99.98%
+[37m[INFO]    [0mshared_buffer_toast_hit_rate: 0.00%
+[37m[INFO]    [0mshared_buffer_tidx_hit_rate: 9.09%
+[37m[INFO]    [0mshared_buffer_idx_hit_rate: 99.98%
