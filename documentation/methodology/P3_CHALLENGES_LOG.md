@@ -11,6 +11,6 @@
 | Commercial GUI | Professional trial and manual screenshots | Record actual features only; setup time/export and monitoring overhead not independently measured by P3. |
 | Scope of configuration experiment | P3 isolated settings and three representative concurrent conditions | Do not generalize to full server tuning or production. Planner cost effect inconclusive. |
 | Restoration evidence | S04 restore returned UPDATE 0, then ALTER TABLE/VACUUM; S08 final confirmation not supplied | Do not assert suffix removal or final configuration verification without output. |
-| Group evidence dependencies | pgMustard now scored (7/16, P1, 2026-12-06); postgresqltuner observations and P2 benchmark/overhead outputs still pending | Cross-tool comparison (`experiments/tool_evaluations/CROSS_TOOL_COMPARISON.md`) leaves the postgresqltuner column pending rather than inventing values. |
+| Group evidence dependencies | All four tool evaluations and canonical experiments present in 2d1ac213 | Final scores 5/7/4/4; canonical Experiment 2 uses targeted inserts and scan, rejecting confounded original TPS measurements. Monitoring configuration overhead measured separately. |
 
 Report sources: `P3_REPORT_NOTES.md`, `p3_workload_review.md`, `tools/dbForge/EVALUATION.md`, `experiments/optimization/EXPERIMENT3_FINDINGS.md`, official screenshot evidence and terminal outputs. This log complements, rather than replaces, the existing notes.

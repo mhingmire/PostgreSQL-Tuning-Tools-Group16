@@ -1,0 +1,4 @@
+profile,runs,order,tps_mean,tps_stddev,tps_runs,latency_avg_ms_mean,latency_p95_ms_mean,tps_change_pct
+minimal_obs,3,interleaved,102.149,4.12,100.48 / 106.84 / 99.13,98.001,145.615,0.0
+stats_and_slow_logs,3,interleaved,101.729,4.347,98.37 / 106.64 / 100.18,98.418,145.369,-0.41116408383831127
+full_pgbadger_logging,3,interleaved,97.462,9.073,96.25 / 107.08 / 89.05,103.191,164.477,-4.588395383214716
