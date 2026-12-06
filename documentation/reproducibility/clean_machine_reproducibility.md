@@ -56,8 +56,8 @@ customers|20000|50080255|bc9ab82f458241dcd58d2351f1f65754|0
 | Machine | orders MD5 | customers MD5 | Matches? | Date |
 |---|---|---|---|---|
 | Mrida (P1) | `8484001e…2002` | `bc9ab82f…1754` | yes | 2026-12-06 |
-| Atika (P3) | | | | |
-| Jasnav (P2) | | | | |
+| Atika (P3) | `8484001e…2002` | `bc9ab82f…1754` | yes | 2026-12-06 |
+| Jasnav (P2) | `3d83c5bb…929a` | `bc9ab82f…1754` | yes to the second; `order_date` differs below one second (Apple Silicon; see note) | 2026-12-06 |
 
 ## 7. Clean-Environment Test Record
 **2026-12-06, P1 machine (Windows 11, Docker Desktop 29.9.3).** Fresh `git clone` of `finalbranch` at `4b33a67` into an empty folder, new `.env` from `.env.example`, and a separate container and volume (port 5434) so the existing lab was not reused. Steps 3–6 followed exactly as written above.
@@ -72,4 +72,17 @@ customers|20000|50080255|bc9ab82f458241dcd58d2351f1f65754|0
 | Baseline, 3 × 30 s | comparable to the lab baseline (100.7 ± 7.6 TPS, 60 s runs) | 88.6 / 101.1 / 93.7 TPS, no failures |
 | Demo SQL (`presentation/demo/sql/`) | plans as described in `DEMO_SCRIPT.md` | all 7 files behaved as described; restore returned to 2 indexes |
 
-Atika and Jasnav should add their own fingerprint row to §6 from their machines.
+**Fingerprint note (Jasnav, P2).** Jasnav's `customers` hash, row counts and `sum(total_amount)` match, but the full `orders` hash differs. The per-column check below (both servers run PostgreSQL 17.12; `SET timezone = 'UTC'`) locates the difference: `customer_id`, `order_status`, `total_amount` and `order_date` truncated to the second are identical, and only the sub-second part of `order_date` differs. The seed computes `order_date` as `random() * INTERVAL '900 days'`; Jasnav's server is `aarch64` (Apple Silicon) and the others are x86-64, and the floating-point result is rounded differently in the last microseconds. No query or scenario in this project depends on sub-second timestamps, so results are comparable across all three machines.
+
+| Column hash | P1 (x86-64) | P2 (aarch64) |
+|---|---|---|
+| `customer_id` | `9d67554a…ae50` | `9d67554a…ae50` |
+| `order_status` | `5e853c28…8b50` | `5e853c28…8b50` |
+| `total_amount` | `fc385144…62fb` | `fc385144…62fb` |
+| `order_date` to the second | `341bf827…13ed` | `341bf827…13ed` |
+| `order_date` full precision | `defa97c9…48a3` | `7fc3afaf…b2c7` |
+
+Command:
+```text
+docker exec tuning_lab_pg17 psql -U projectuser -d tuning_lab -At -c "SET timezone='UTC'; SELECT md5(string_agg(customer_id::text, ',' ORDER BY order_id)), md5(string_agg(order_status, ',' ORDER BY order_id)), md5(string_agg(total_amount::text, ',' ORDER BY order_id)), md5(string_agg(date_trunc('second', order_date)::text, ',' ORDER BY order_id)), md5(string_agg(order_date::text, ',' ORDER BY order_id)) FROM orders;"
+```

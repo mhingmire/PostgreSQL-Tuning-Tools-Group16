@@ -1,4 +1,4 @@
-// OVERHEAD_FINDINGS.md
+> **Superseded (2026-12-06).** This page reports the first run, `overhead_20261206T145736Z` (fixed profile order, 3 × 20 s). It is not used in the report: its own `minimal_obs` runs fell from 143.0 to 114.6 TPS, so drift over time, not logging, explains the differences below. The canonical run is `overhead_20261206T183549Z` (rotated order, 3 × 60 s): minimal 102.1 ± 4.1, slow-query 101.7 ± 4.3, full logging 97.5 ± 9.1 TPS (−4.6%, within run-to-run variation). See `overhead_protocol.md` and Section VI-H of the report.
 
 # Monitoring and Logging Overhead Findings
 

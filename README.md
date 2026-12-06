@@ -143,6 +143,19 @@ python experiments\overhead\measure_overhead.py --runs 3 --duration 20
 
 Follow the step-by-step checklist in [clean_machine_reproducibility.md](documentation/reproducibility/clean_machine_reproducibility.md).
 
+### Automated tests (30)
+```powershell
+python -m pytest -v tests
+```
+| Group | Tests | What they check |
+|---|---:|---|
+| Comparison script (`test_p3_comparison.py`) | 5 | before/after deltas, refusal of incompatible or under-sampled runs |
+| Code logic (`test_project.py::CodeLogic`) | 7 | percentile maths, pgbench output parsing, plan parsing, Experiment 1 statistics, rotated overhead order |
+| Scenario scripts (`ScenarioScripts`) | 4 | every scenario has setup/probe/restore; each restore drops every index and resets every setting its setup changes; S04 marker removal |
+| Report vs. data (`ReportMatchesData`) | 7 | tool scores, baseline, Experiments 1–3 and overhead numbers in `main.tex` recomputed from `results/processed/` |
+| Report source (`ReportSource`) | 4 | no pending markers, all citations/references/figures resolve, `.env` not tracked |
+| Live lab (`LiveLab`) | 3 | data fingerprint, clean state, S01 index changes the plan (skipped if the container is not running; no permanent changes) |
+
 ---
 
 ## 9. Stopping and Restarting the Environment

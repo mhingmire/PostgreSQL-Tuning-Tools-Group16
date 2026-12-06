@@ -5,7 +5,7 @@
 | `main.tex` | Report source (IEEE conference format) |
 | `refs.bib` | Bibliography (`IEEEtran` style) |
 | `figures/` | pgBadger and pgMustard screenshots used in Figs. 2–3 (other figures are drawn in LaTeX) |
-| `PostgreSQL_Tuning_Tools_Group16_preview.pdf` | Compiled preview of the current source |
+| `PostgreSQL_Tuning_Tools_Group16_Final_Report.pdf` | Final compiled report (built from `main.tex`) |
 | `overleaf_upload.zip` | `main.tex` + `refs.bib` + `figures/`, ready for Overleaf (not committed) |
 
 **Build on Overleaf:** New Project → Upload Project → `overleaf_upload.zip`. Overleaf runs pdflatex + bibtex automatically. The bibliography style is the standard `IEEEtran` (the earlier draft used `IEEEtran-doi`, which is not part of every TeX distribution).

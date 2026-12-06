@@ -41,7 +41,7 @@ No scenario was solved (scored 2) by more than one tool.
 | Tool | Symptom surfaced | Root cause named | Fix suggested | Confirmed by our experiments? |
 |---|---|---|---|---|
 | pgBadger | S01, S05–S08 | Partly (S05 checkpoints caused by WAL; S08 temp files tied to the sort) | None | n/a |
-| pgMustard | S01, S04, S06–S08 | S01, S08 | "Index Potential" (S01, S04, S06, S08), "Operation on Disk" (S08) | **S01** yes, 46.5× (Exp 1). **S08** its top-ranked index tip matched the fix that worked (1.9–2.9×); the `work_mem` route it ranked lower did not help. **S06** an index helped (99.7%, Exp 3) but it had to be an expression index, which it did not say. **S04** the index tip is wrong for a 20%-selective scan, and `VACUUM` gave no time gain anyway (Exp 2). |
+| pgMustard | S01, S04, S06–S08 | S01, S08 | "Index Potential" (S01, S04, S06, S08), "Operation on Disk" (S08) | **S01** yes, 46.6× (Exp 1). **S08** its top-ranked index tip matched the fix that worked (1.9–2.9×); the `work_mem` route it ranked lower did not help. **S06** an index helped (99.7%, Exp 3) but it had to be an expression index, which it did not say. **S04** the index tip is wrong for a 20%-selective scan, and `VACUUM` gave no time gain anyway (Exp 2). |
 | dbForge | S01, S06–S08 (plan views) | No | None observed | n/a |
 | postgresqltuner | S02, S03, S05 | S03; S05 (one setting) | "remove unused indexes" (S02, S03); raise `effective_cache_size` (S05) | **S03** yes: dropping the unused indexes made inserts 37% faster and cut WAL by 33% (Exp 2). **S02** dropping the duplicates helped too (−26%), but the tool never recognised them as duplicates. |
 
