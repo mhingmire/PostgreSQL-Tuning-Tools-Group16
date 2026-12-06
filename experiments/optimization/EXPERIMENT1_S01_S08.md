@@ -98,5 +98,7 @@ python results/comparison/compare_before_after.py --before results/processed/exp
 | S01 workload benchmarks | `results/processed/exp1_s01_before_20261204T183617Z_summary.{json,csv}`, `exp1_s01_after_20261204T184041Z_summary.{json,csv}`; raw in `results/raw/exp1_s01_*_20261204T18*` |
 | Before/after comparison | `results/comparison/exp1_s01.{md,csv,json}` |
 | Execution plans (JSON, first execution of each condition) | `results/raw/exp1_20261204T183535Z/plans/` |
+| Figures (PNG + SVG) | `reports/figures/experiment1/`: `s01_workload_tps_p95`, `s01_query_times`, `s08_conditions`. Regenerate with `python reports/figures/plot_experiment1.py` |
+| Tool view of the same plans | pgMustard: `reports/screenshots/pgmustard/pgmustard_s01_*`, `pgmustard_s08_*` (its top S08 tips ranked the index fix above the disk spill, matching §3) |
 
 Each per-run CSV row records every individual execution time (`samples_ms`), so all means and p95s above can be recomputed.

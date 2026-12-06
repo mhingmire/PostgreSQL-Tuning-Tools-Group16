@@ -1,9 +1,9 @@
 # Tool Evaluation: dbForge Studio for PostgreSQL
 
-- Primary evaluator: P3 (Atika); group cross-review pending.
+- Primary evaluator: P3 (Atika); cross-reviewed by P1 (score 4/16 agreed, 2026-12-06).
 - Vendor: Devart.
 - Category: Commercial desktop SQL IDE and visual query profiler.
-- Status: Official diagnostic probes reviewed; proposed score 4/16 pending group cross-review and final restoration confirmation.
+- Status: Official diagnostic probes reviewed; score 4/16, agreed in P1 cross-review (see ground_truth_matrix.md); final restoration confirmation not supplied.
 
 ## 1. Purpose and architecture
 The desktop client connects over TCP to the PostgreSQL server and presents query plans, operation costs and database objects interactively. PostgreSQL performs the query execution; the client displays the resulting information. This complements historical log analysis rather than replacing it.
@@ -54,7 +54,7 @@ The selected common probes were inspected in dbForge. This is a diagnostic pass,
 | S06 | 1 | LOWER(email): scan 27.079 ms, estimated 100 vs actual 1. Corrected year probe: scan 94.43% cost, estimated 208 vs actual 12515 at displayed scan node; root 139.641 ms. | official_S06_email.png; official_S06_year.png |
 | S07 | 1 | Cast join root 134.333 ms, hash node 105.573 ms; second join root 366.003 ms, hash node 254.239 ms. No hash batch or spill evidence in these GUI screenshots. | official_S07_typecast_join.png; official_S07_hash_join.png |
 | S08 | 1 | OFFSET root 1545.675 ms; window root 922.129 ms. Manual database statistics show 6 temp files, 98 MB cumulative; not query-specific. | official_S08_offset_sort.png; official_S08_window_sort.png; official_S08_temp_files.png |
-| Total | 4/16 | Proposed, pending peer review | |
+| Total | 4/16 | Agreed in P1 cross-review (2026-12-06) | |
 
 S05 is conservatively scored zero because plan operators alone do not establish a configuration-specific symptom, and the warning concerned pagination, not tuning. S01/S05 earlier profiler observations have a pagination caveat; pagination was disabled for subsequent tests. S06 initially used a residual S03 index; the corrected screenshot replaces that observation. S07/S08 work_mem verification and final S08 restoration output were not supplied; do not claim independently verified settings or cleanup. The GUI evidence does not independently confirm every ground-truth condition. Proposed capabilities (1–5): bottleneck 3, index 2, recommendations 1, reporting 3 (9/20); useful plan views, manual index inspection, no verified actionable automated advice or standalone exports. Zero is lack of observed native detection, not a universal claim about the product.
 

@@ -28,7 +28,8 @@ pgBadger is a Perl script that parses PostgreSQL server logs (stderr, csvlog, js
 
 ### 2.3 Setup effort
 - **Medium.** pgBadger is not packaged for Windows, so it needs WSL/Linux + Perl (`apt install pgbadger`). The PostgreSQL logging changes need a restart. The prefix has to match `-p` exactly. pgBadger does not validate it, so a mismatch shows up as an empty or near-empty report rather than an error.
-- _Record measured setup time and per-report generation time here._
+- **Report generation time (measured 2026-12-06):** 148 s and ~31 MB peak memory for one report (S01 window) on WSL Ubuntu, single process (`/usr/bin/time`). The daily log was **364 MB**, because `log_min_duration_statement = 0` logs every statement. Even a 15-second `-b`/`-e` window still parses the whole file, so cost grows with log size, not window size. pgBadger's `-j` (parallel parsing) or per-hour log rotation would cut this. At that rate the eight scenario reports (HTML + JSON = 16 runs) take about 40 minutes (16 × 148 s, estimated, not separately timed).
+- **Setup time:** not timed precisely. In practice it was one sitting: installing WSL + `apt install pgbadger`, editing `postgresql.conf` and restarting the container, then getting the `-p` prefix to match the log line format (the slowest part, because a mismatch gives an empty report with no error).
 
 ## 3. Cost and Licensing
 PostgreSQL License (open source), $0. No account and no network access needed. Logs never leave the machine.
@@ -73,11 +74,14 @@ Windows: S02 06:21:29–06:21:44, S03 06:21:50–06:22:05, S04 06:22:15–06:22:
 ## 8. Evidence
 - HTML: `reports/tool_reports/pgbadger_{baseline_clean,s01..s08}.html` (one per scenario)
 - JSON: `results/raw/pgbadger_json/`
-- Raw logs: `logs/postgresql/postgresql-2026-12-04.log` (kept locally, gitignored because of size, 41 MB; regenerate with `collect_logs.py`)
-- Screenshots: `reports/screenshots/pgbadger_*.png` (to capture: S01 "Time consuming queries", S05 "Checkpoints", S08 "Temporary files")
+- Raw logs: `logs/postgresql/postgresql-2026-12-04.log` (kept locally, gitignored because of size, 364 MB; regenerate with `collect_logs.py`)
+- Screenshots (`reports/screenshots/pgbadger/`), rendered with headless Chrome from the committed HTML reports above, so they show exactly what the report contains:
+  - `pgbadger_s01_time_consuming_queries.png`: the S01 status/date query ranked #1, 55.3 s total over 780 calls.
+  - `pgbadger_s05_checkpoint_causes.png`: all 5 checkpoints in the S05 window were caused by WAL volume (`max_wal_size` too small).
+  - `pgbadger_s08_temp_file_queries.png`: the deep-OFFSET sort generating ~30–33 MiB temp files per execution, with query text and timestamp.
 
 ## 9. Ground-Truth Detection Score
-- **Score: 5 / 16** (P1 proposal, pending cross-review). S01 1, S02 0, S03 0, S04 0, S05 1, S06 1, S07 1, S08 1. See the scoring notes in `experiments/tool_evaluations/ground_truth_matrix.md` (S05/S08 are borderline 2).
+- **Score: 5 / 16** (P1 proposal; P3 cross-review agreed, 2026-12-06). S01 1, S02 0, S03 0, S04 0, S05 1, S06 1, S07 1, S08 1. See the scoring notes in `experiments/tool_evaluations/ground_truth_matrix.md` (S05/S08 are borderline 2).
 - **Criteria ratings (1–5):** Bottleneck identification **4** · Index analysis **1** · Tuning recommendations **1** · Reporting **5**.
 
 ## 10. Final Assessment
