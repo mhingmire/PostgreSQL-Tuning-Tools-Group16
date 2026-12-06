@@ -91,7 +91,8 @@ def main() -> int:
     try:
         for profile in PROFILES:
             print(f"=== Measuring profile: {profile['name']} ===")
-            run_psql_exec(container, user, db, " ".join(profile["sql"]))
+            for stmt in profile["sql"]:
+                run_psql_exec(container, user, db, stmt)
             profile_dir = out_raw / profile["name"]
             profile_dir.mkdir(parents=True, exist_ok=True)
 
@@ -126,7 +127,8 @@ def main() -> int:
             )
     finally:
         print("Restoring baseline observability configuration...")
-        run_psql_exec(container, user, db, RESTORE_SQL)
+        for stmt in [s.strip() for s in RESTORE_SQL.strip().splitlines() if s.strip()]:
+            run_psql_exec(container, user, db, stmt)
 
     out_json = out_proc / f"overhead_{stamp}.json"
     out_csv = out_proc / f"overhead_{stamp}.csv"

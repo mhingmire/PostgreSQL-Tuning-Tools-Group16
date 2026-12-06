@@ -1,0 +1,383 @@
+                                  QUERY PLAN                                  
+------------------------------------------------------------------------------
+ [                                                                           +
+   {                                                                         +
+     "Plan": {                                                               +
+       "Node Type": "Limit",                                                 +
+       "Parallel Aware": false,                                              +
+       "Async Capable": false,                                               +
+       "Startup Cost": 77966.58,                                             +
+       "Total Cost": 78024.92,                                               +
+       "Plan Rows": 500,                                                     +
+       "Plan Width": 169,                                                    +
+       "Actual Startup Time": 328.667,                                       +
+       "Actual Total Time": 335.341,                                         +
+       "Actual Rows": 500,                                                   +
+       "Actual Loops": 1,                                                    +
+       "Shared Hit Blocks": 2154,                                            +
+       "Shared Read Blocks": 11476,                                          +
+       "Shared Dirtied Blocks": 0,                                           +
+       "Shared Written Blocks": 0,                                           +
+       "Local Hit Blocks": 0,                                                +
+       "Local Read Blocks": 0,                                               +
+       "Local Dirtied Blocks": 0,                                            +
+       "Local Written Blocks": 0,                                            +
+       "Temp Read Blocks": 36534,                                            +
+       "Temp Written Blocks": 46283,                                         +
+       "Shared I/O Read Time": 45.966,                                       +
+       "Shared I/O Write Time": 0.000,                                       +
+       "Local I/O Read Time": 0.000,                                         +
+       "Local I/O Write Time": 0.000,                                        +
+       "Temp I/O Read Time": 37.057,                                         +
+       "Temp I/O Write Time": 108.967,                                       +
+       "Plans": [                                                            +
+         {                                                                   +
+           "Node Type": "Gather Merge",                                      +
+           "Parent Relationship": "Outer",                                   +
+           "Parallel Aware": false,                                          +
+           "Async Capable": false,                                           +
+           "Startup Cost": 66299.10,                                         +
+           "Total Cost": 114913.53,                                          +
+           "Plan Rows": 416666,                                              +
+           "Plan Width": 169,                                                +
+           "Actual Startup Time": 298.058,                                   +
+           "Actual Total Time": 332.380,                                     +
+           "Actual Rows": 100500,                                            +
+           "Actual Loops": 1,                                                +
+           "Workers Planned": 2,                                             +
+           "Workers Launched": 2,                                            +
+           "Shared Hit Blocks": 2154,                                        +
+           "Shared Read Blocks": 11476,                                      +
+           "Shared Dirtied Blocks": 0,                                       +
+           "Shared Written Blocks": 0,                                       +
+           "Local Hit Blocks": 0,                                            +
+           "Local Read Blocks": 0,                                           +
+           "Local Dirtied Blocks": 0,                                        +
+           "Local Written Blocks": 0,                                        +
+           "Temp Read Blocks": 36534,                                        +
+           "Temp Written Blocks": 46283,                                     +
+           "Shared I/O Read Time": 45.966,                                   +
+           "Shared I/O Write Time": 0.000,                                   +
+           "Local I/O Read Time": 0.000,                                     +
+           "Local I/O Write Time": 0.000,                                    +
+           "Temp I/O Read Time": 37.057,                                     +
+           "Temp I/O Write Time": 108.967,                                   +
+           "Plans": [                                                        +
+             {                                                               +
+               "Node Type": "Sort",                                          +
+               "Parent Relationship": "Outer",                               +
+               "Parallel Aware": false,                                      +
+               "Async Capable": false,                                       +
+               "Startup Cost": 65299.07,                                     +
+               "Total Cost": 65819.91,                                       +
+               "Plan Rows": 208333,                                          +
+               "Plan Width": 169,                                            +
+               "Actual Startup Time": 295.585,                               +
+               "Actual Total Time": 302.330,                                 +
+               "Actual Rows": 33687,                                         +
+               "Actual Loops": 3,                                            +
+               "Sort Key": ["total_amount DESC", "order_date DESC", "notes"],+
+               "Sort Method": "external merge",                              +
+               "Sort Space Used": 30048,                                     +
+               "Sort Space Type": "Disk",                                    +
+               "Shared Hit Blocks": 2154,                                    +
+               "Shared Read Blocks": 11476,                                  +
+               "Shared Dirtied Blocks": 0,                                   +
+               "Shared Written Blocks": 0,                                   +
+               "Local Hit Blocks": 0,                                        +
+               "Local Read Blocks": 0,                                       +
+               "Local Dirtied Blocks": 0,                                    +
+               "Local Written Blocks": 0,                                    +
+               "Temp Read Blocks": 36534,                                    +
+               "Temp Written Blocks": 46283,                                 +
+               "Shared I/O Read Time": 45.966,                               +
+               "Shared I/O Write Time": 0.000,                               +
+               "Local I/O Read Time": 0.000,                                 +
+               "Local I/O Write Time": 0.000,                                +
+               "Temp I/O Read Time": 37.057,                                 +
+               "Temp I/O Write Time": 108.967,                               +
+               "Workers": [                                                  +
+                 {                                                           +
+                   "Worker Number": 0,                                       +
+                   "Sort Method": "external merge",                          +
+                   "Sort Space Used": 30544,                                 +
+                   "Sort Space Type": "Disk"                                 +
+                 },                                                          +
+                 {                                                           +
+                   "Worker Number": 1,                                       +
+                   "Sort Method": "external merge",                          +
+                   "Sort Space Used": 30648,                                 +
+                   "Sort Space Type": "Disk"                                 +
+                 }                                                           +
+               ],                                                            +
+               "Plans": [                                                    +
+                 {                                                           +
+                   "Node Type": "Seq Scan",                                  +
+                   "Parent Relationship": "Outer",                           +
+                   "Parallel Aware": true,                                   +
+                   "Async Capable": false,                                   +
+                   "Relation Name": "orders",                                +
+                   "Alias": "orders",                                        +
+                   "Startup Cost": 0.00,                                     +
+                   "Total Cost": 15609.33,                                   +
+                   "Plan Rows": 208333,                                      +
+                   "Plan Width": 169,                                        +
+                   "Actual Startup Time": 0.062,                             +
+                   "Actual Total Time": 36.027,                              +
+                   "Actual Rows": 166667,                                    +
+                   "Actual Loops": 3,                                        +
+                   "Shared Hit Blocks": 2050,                                +
+                   "Shared Read Blocks": 11476,                              +
+                   "Shared Dirtied Blocks": 0,                               +
+                   "Shared Written Blocks": 0,                               +
+                   "Local Hit Blocks": 0,                                    +
+                   "Local Read Blocks": 0,                                   +
+                   "Local Dirtied Blocks": 0,                                +
+                   "Local Written Blocks": 0,                                +
+                   "Temp Read Blocks": 0,                                    +
+                   "Temp Written Blocks": 0,                                 +
+                   "Shared I/O Read Time": 45.966,                           +
+                   "Shared I/O Write Time": 0.000,                           +
+                   "Local I/O Read Time": 0.000,                             +
+                   "Local I/O Write Time": 0.000,                            +
+                   "Temp I/O Read Time": 0.000,                              +
+                   "Temp I/O Write Time": 0.000,                             +
+                   "Workers": [                                              +
+                   ]                                                         +
+                 }                                                           +
+               ]                                                             +
+             }                                                               +
+           ]                                                                 +
+         }                                                                   +
+       ]                                                                     +
+     },                                                                      +
+     "Planning": {                                                           +
+       "Shared Hit Blocks": 135,                                             +
+       "Shared Read Blocks": 0,                                              +
+       "Shared Dirtied Blocks": 0,                                           +
+       "Shared Written Blocks": 0,                                           +
+       "Local Hit Blocks": 0,                                                +
+       "Local Read Blocks": 0,                                               +
+       "Local Dirtied Blocks": 0,                                            +
+       "Local Written Blocks": 0,                                            +
+       "Temp Read Blocks": 0,                                                +
+       "Temp Written Blocks": 0,                                             +
+       "Shared I/O Read Time": 0.000,                                        +
+       "Shared I/O Write Time": 0.000,                                       +
+       "Local I/O Read Time": 0.000,                                         +
+       "Local I/O Write Time": 0.000,                                        +
+       "Temp I/O Read Time": 0.000,                                          +
+       "Temp I/O Write Time": 0.000                                          +
+     },                                                                      +
+     "Planning Time": 0.486,                                                 +
+     "Triggers": [                                                           +
+     ],                                                                      +
+     "Execution Time": 338.549                                               +
+   }                                                                         +
+ ]
+(1 row)
+
+                                              QUERY PLAN                                               
+-------------------------------------------------------------------------------------------------------
+ [                                                                                                    +
+   {                                                                                                  +
+     "Plan": {                                                                                        +
+       "Node Type": "Limit",                                                                          +
+       "Parallel Aware": false,                                                                       +
+       "Async Capable": false,                                                                        +
+       "Startup Cost": 60120.05,                                                                      +
+       "Total Cost": 60120.55,                                                                        +
+       "Plan Rows": 200,                                                                              +
+       "Plan Width": 31,                                                                              +
+       "Actual Startup Time": 352.963,                                                                +
+       "Actual Total Time": 352.988,                                                                  +
+       "Actual Rows": 200,                                                                            +
+       "Actual Loops": 1,                                                                             +
+       "Shared Hit Blocks": 2149,                                                                     +
+       "Shared Read Blocks": 11380,                                                                   +
+       "Shared Dirtied Blocks": 0,                                                                    +
+       "Shared Written Blocks": 0,                                                                    +
+       "Local Hit Blocks": 0,                                                                         +
+       "Local Read Blocks": 0,                                                                        +
+       "Local Dirtied Blocks": 0,                                                                     +
+       "Local Written Blocks": 0,                                                                     +
+       "Temp Read Blocks": 2852,                                                                      +
+       "Temp Written Blocks": 2929,                                                                   +
+       "Shared I/O Read Time": 5.138,                                                                 +
+       "Shared I/O Write Time": 0.000,                                                                +
+       "Local I/O Read Time": 0.000,                                                                  +
+       "Local I/O Write Time": 0.000,                                                                 +
+       "Temp I/O Read Time": 3.331,                                                                   +
+       "Temp I/O Write Time": 9.487,                                                                  +
+       "Plans": [                                                                                     +
+         {                                                                                            +
+           "Node Type": "Sort",                                                                       +
+           "Parent Relationship": "Outer",                                                            +
+           "Parallel Aware": false,                                                                   +
+           "Async Capable": false,                                                                    +
+           "Startup Cost": 60120.05,                                                                  +
+           "Total Cost": 60650.23,                                                                    +
+           "Plan Rows": 212073,                                                                       +
+           "Plan Width": 31,                                                                          +
+           "Actual Startup Time": 352.962,                                                            +
+           "Actual Total Time": 352.972,                                                              +
+           "Actual Rows": 200,                                                                        +
+           "Actual Loops": 1,                                                                         +
+           "Sort Key": ["(row_number() OVER (?))"],                                                   +
+           "Sort Method": "top-N heapsort",                                                           +
+           "Sort Space Used": 39,                                                                     +
+           "Sort Space Type": "Memory",                                                               +
+           "Shared Hit Blocks": 2149,                                                                 +
+           "Shared Read Blocks": 11380,                                                               +
+           "Shared Dirtied Blocks": 0,                                                                +
+           "Shared Written Blocks": 0,                                                                +
+           "Local Hit Blocks": 0,                                                                     +
+           "Local Read Blocks": 0,                                                                    +
+           "Local Dirtied Blocks": 0,                                                                 +
+           "Local Written Blocks": 0,                                                                 +
+           "Temp Read Blocks": 2852,                                                                  +
+           "Temp Written Blocks": 2929,                                                               +
+           "Shared I/O Read Time": 5.138,                                                             +
+           "Shared I/O Write Time": 0.000,                                                            +
+           "Local I/O Read Time": 0.000,                                                              +
+           "Local I/O Write Time": 0.000,                                                             +
+           "Temp I/O Read Time": 3.331,                                                               +
+           "Temp I/O Write Time": 9.487,                                                              +
+           "Plans": [                                                                                 +
+             {                                                                                        +
+               "Node Type": "WindowAgg",                                                              +
+               "Parent Relationship": "Outer",                                                        +
+               "Parallel Aware": false,                                                               +
+               "Async Capable": false,                                                                +
+               "Startup Cost": 46182.78,                                                              +
+               "Total Cost": 50954.40,                                                                +
+               "Plan Rows": 212073,                                                                   +
+               "Plan Width": 31,                                                                      +
+               "Actual Startup Time": 249.891,                                                        +
+               "Actual Total Time": 329.740,                                                          +
+               "Actual Rows": 212693,                                                                 +
+               "Actual Loops": 1,                                                                     +
+               "Shared Hit Blocks": 2146,                                                             +
+               "Shared Read Blocks": 11380,                                                           +
+               "Shared Dirtied Blocks": 0,                                                            +
+               "Shared Written Blocks": 0,                                                            +
+               "Local Hit Blocks": 0,                                                                 +
+               "Local Read Blocks": 0,                                                                +
+               "Local Dirtied Blocks": 0,                                                             +
+               "Local Written Blocks": 0,                                                             +
+               "Temp Read Blocks": 2852,                                                              +
+               "Temp Written Blocks": 2929,                                                           +
+               "Shared I/O Read Time": 5.138,                                                         +
+               "Shared I/O Write Time": 0.000,                                                        +
+               "Local I/O Read Time": 0.000,                                                          +
+               "Local I/O Write Time": 0.000,                                                         +
+               "Temp I/O Read Time": 3.331,                                                           +
+               "Temp I/O Write Time": 9.487,                                                          +
+               "Plans": [                                                                             +
+                 {                                                                                    +
+                   "Node Type": "Sort",                                                               +
+                   "Parent Relationship": "Outer",                                                    +
+                   "Parallel Aware": false,                                                           +
+                   "Async Capable": false,                                                            +
+                   "Startup Cost": 46182.76,                                                          +
+                   "Total Cost": 46712.94,                                                            +
+                   "Plan Rows": 212073,                                                               +
+                   "Plan Width": 23,                                                                  +
+                   "Actual Startup Time": 249.885,                                                    +
+                   "Actual Total Time": 287.524,                                                      +
+                   "Actual Rows": 212693,                                                             +
+                   "Actual Loops": 1,                                                                 +
+                   "Sort Key": ["shipping_region", "total_amount DESC", "order_id"],                  +
+                   "Sort Method": "external merge",                                                   +
+                   "Sort Space Used": 7640,                                                           +
+                   "Sort Space Type": "Disk",                                                         +
+                   "Shared Hit Blocks": 2146,                                                         +
+                   "Shared Read Blocks": 11380,                                                       +
+                   "Shared Dirtied Blocks": 0,                                                        +
+                   "Shared Written Blocks": 0,                                                        +
+                   "Local Hit Blocks": 0,                                                             +
+                   "Local Read Blocks": 0,                                                            +
+                   "Local Dirtied Blocks": 0,                                                         +
+                   "Local Written Blocks": 0,                                                         +
+                   "Temp Read Blocks": 2852,                                                          +
+                   "Temp Written Blocks": 2929,                                                       +
+                   "Shared I/O Read Time": 5.138,                                                     +
+                   "Shared I/O Write Time": 0.000,                                                    +
+                   "Local I/O Read Time": 0.000,                                                      +
+                   "Local I/O Write Time": 0.000,                                                     +
+                   "Temp I/O Read Time": 3.331,                                                       +
+                   "Temp I/O Write Time": 9.487,                                                      +
+                   "Plans": [                                                                         +
+                     {                                                                                +
+                       "Node Type": "Seq Scan",                                                       +
+                       "Parent Relationship": "Outer",                                                +
+                       "Parallel Aware": false,                                                       +
+                       "Async Capable": false,                                                        +
+                       "Relation Name": "orders",                                                     +
+                       "Alias": "orders",                                                             +
+                       "Startup Cost": 0.00,                                                          +
+                       "Total Cost": 19776.00,                                                        +
+                       "Plan Rows": 212073,                                                           +
+                       "Plan Width": 23,                                                              +
+                       "Actual Startup Time": 0.643,                                                  +
+                       "Actual Total Time": 41.187,                                                   +
+                       "Actual Rows": 212693,                                                         +
+                       "Actual Loops": 1,                                                             +
+                       "Filter": "(order_date >= '2024-06-01 00:00:00+00'::timestamp with time zone)",+
+                       "Rows Removed by Filter": 287307,                                              +
+                       "Shared Hit Blocks": 2146,                                                     +
+                       "Shared Read Blocks": 11380,                                                   +
+                       "Shared Dirtied Blocks": 0,                                                    +
+                       "Shared Written Blocks": 0,                                                    +
+                       "Local Hit Blocks": 0,                                                         +
+                       "Local Read Blocks": 0,                                                        +
+                       "Local Dirtied Blocks": 0,                                                     +
+                       "Local Written Blocks": 0,                                                     +
+                       "Temp Read Blocks": 0,                                                         +
+                       "Temp Written Blocks": 0,                                                      +
+                       "Shared I/O Read Time": 5.138,                                                 +
+                       "Shared I/O Write Time": 0.000,                                                +
+                       "Local I/O Read Time": 0.000,                                                  +
+                       "Local I/O Write Time": 0.000,                                                 +
+                       "Temp I/O Read Time": 0.000,                                                   +
+                       "Temp I/O Write Time": 0.000                                                   +
+                     }                                                                                +
+                   ]                                                                                  +
+                 }                                                                                    +
+               ]                                                                                      +
+             }                                                                                        +
+           ]                                                                                          +
+         }                                                                                            +
+       ]                                                                                              +
+     },                                                                                               +
+     "Planning": {                                                                                    +
+       "Shared Hit Blocks": 16,                                                                       +
+       "Shared Read Blocks": 0,                                                                       +
+       "Shared Dirtied Blocks": 0,                                                                    +
+       "Shared Written Blocks": 0,                                                                    +
+       "Local Hit Blocks": 0,                                                                         +
+       "Local Read Blocks": 0,                                                                        +
+       "Local Dirtied Blocks": 0,                                                                     +
+       "Local Written Blocks": 0,                                                                     +
+       "Temp Read Blocks": 0,                                                                         +
+       "Temp Written Blocks": 0,                                                                      +
+       "Shared I/O Read Time": 0.000,                                                                 +
+       "Shared I/O Write Time": 0.000,                                                                +
+       "Local I/O Read Time": 0.000,                                                                  +
+       "Local I/O Write Time": 0.000,                                                                 +
+       "Temp I/O Read Time": 0.000,                                                                   +
+       "Temp I/O Write Time": 0.000                                                                   +
+     },                                                                                               +
+     "Planning Time": 0.315,                                                                          +
+     "Triggers": [                                                                                    +
+     ],                                                                                               +
+     "Execution Time": 353.969                                                                        +
+   }                                                                                                  +
+ ]
+(1 row)
+
+  datname   | temp_files | temp_bytes_pretty 
+------------+------------+-------------------
+ tuning_lab |          2 | 60 MB
+(1 row)
+

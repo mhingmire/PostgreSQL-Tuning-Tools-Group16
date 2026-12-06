@@ -1,0 +1,20 @@
+pgbench (17.12 (Debian 17.12-1.pgdg13+1))
+transaction type: /project/workload/pgbench/custom_order_oltp.sql
+scaling factor: 1
+query mode: simple
+number of clients: 10
+number of threads: 2
+maximum number of tries: 1
+duration: 30 s
+number of transactions actually processed: 260186
+number of failed transactions: 0 (0.000%)
+latency average = 1.153 ms
+initial connection time = 6.322 ms
+tps = 8672.206712 (without initial connection time)
+statement latencies in milliseconds and failures:
+         0.000           0  \set cid random(1, 20000)
+         0.000           0  \set amt random(15, 1500)
+         0.252           0  SELECT c.customer_id, c.segment, COUNT(o.order_id) AS order_cnt, COALESCE(SUM(o.total_amount), 0) AS total_spent
+         0.215           0  SELECT order_id, customer_id, total_amount
+         0.676           0  UPDATE customers
+
