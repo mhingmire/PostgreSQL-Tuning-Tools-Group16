@@ -1,8 +1,7 @@
 % =====================================================================
 %  PostgreSQL Tuning Tools -- Group 16 -- Final Report (IEEE format)
 %  Build: pdflatex -> bibtex -> pdflatex -> pdflatex (Overleaf does this).
-%  RED text marks results that are still pending (P2: postgresqltuner,
-%  Experiment 2, overhead). Search for \res and \todo before submitting.
+%  Final cross-reviewed results integrated; search for unresolved markers before submitting.
 % =====================================================================
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
@@ -85,11 +84,11 @@ PostgreSQL and postgresqltuner, on one common footing. We built a reproducible \
 scored against this ground truth with one rubric (0--2 per scenario,
 maximum 16), its documented capabilities were reproduced, and the fixes
 the problems called for were measured three times before and after.
-pgMustard scored highest (7/16), followed by pgBadger (5/16) and dbForge
-(4/16) [\res{postgresqltuner: ?/16}]. Coverage followed each tool's data
+pgMustard scored highest (7/16), followed by pgBadger (5/16), dbForge
+and postgresqltuner (4/16 each). Coverage followed each tool's data
 source: log analysis found the workload's dominant query (92\% of database
-time), plan analysis explained single queries, and none of these three tools
-reported duplicate or unused indexes. Measuring the fixes showed why
+time), plan analysis explained single queries, while postgresqltuner detected unused indexes and surfaced a generic
+warning in the duplicate-index scenario. No tool diagnosed duplicate indexes directly. Measuring the fixes showed why
 detection is not enough. A composite index raised throughput $20.1\times$,
 removing a type cast that no tool identified raised it $22\times$, and the
 standard remedy for sorts spilling to disk (more \code{work\_mem}) made one
@@ -315,8 +314,7 @@ following their advice helps. We extend them in four ways:
         tool we record separately whether it surfaced a symptom, named the
         root cause, and implied a fix that our measurements confirmed.
   \item[\textbf{E4}] \emph{Cost of observation.} We quantify the throughput
-        cost of the logging that log analysis requires \todo{P2 overhead
-        experiment}.
+        cost of the logging that log analysis requires (three monitoring profiles, three runs per profile).
 \end{enumerate}
 
 % =====================================================================
@@ -1066,8 +1064,7 @@ a nested loop over 108 VIP customers, cutting buffer hits from 14{,}863 to
 improvement in the project, for a cause none of the evaluated tools named.
 
 \subsection{Overhead}
-\todo{P2: TPS and latency under minimal, slow-query and full statement
-logging (3 runs each); cost of the logging pgBadger requires.} Two costs of
+Minimal monitoring averaged 130.211 TPS (mean latency 77.456 ms; mean run p95 128.368 ms). Statistics with slow logs averaged 121.263 TPS (82.478 ms; 136.473 ms), and full statement logging averaged 119.380 TPS (83.941 ms; 134.262 ms). Each profile was measured three times. Relative to minimal monitoring, throughput declined by 6.87\% and 8.32\%, respectively. These are configuration-level costs for this workload, not isolated per-tool costs. Two costs of
 full logging were measured directly. The log reached 364\,MB in one day,
 and generating one pgBadger report took 148\,s and 31\,MB of memory,
 independent of the length of the analysed window, because the entire file
@@ -1107,7 +1104,7 @@ logging every statement. At a typical production threshold (e.g.\ 250\,ms)
 the S01 query, at 70\,ms per call, would not have been logged at all.
 \pg{}'s \code{pg\_stat\_statements} offers the same ranking continuously at
 lower cost, and full logging is best reserved for short diagnostic
-windows \todo{quantify with P2's overhead results}.
+windows (full logging reduced throughput by 8.32\% relative to minimal monitoring in our lab).
 
 \textbf{A practical workflow.} The tools are complementary, not
 interchangeable (Fig.~\ref{fig:workflow}, Table~\ref{tab:matrix}).
@@ -1156,7 +1153,7 @@ Runtime cost        & low & logging$^{b}$ & none & none & none \\
 Licence             & free & free & paid$^{c}$ & paid & free \\
 \bottomrule
 \multicolumn{6}{@{}p{8cm}@{}}{\scriptsize $^{a}$via \code{pg\_stat\_statements}.
-$^{b}$full statement logging \todo{P2}. $^{c}$five free plans.}
+$^{b}$full statement logging reduced throughput by 8.32\% in our test. $^{c}$five free plans.}
 \end{tabular}
 \end{table}
 

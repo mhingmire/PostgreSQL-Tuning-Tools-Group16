@@ -1,0 +1,4 @@
+profile,runs,tps_mean,latency_avg_ms_mean,latency_p95_ms_mean,tps_change_pct
+minimal_obs,3,130.211,77.456,128.368,0.0
+stats_and_slow_logs,3,121.263,82.478,136.473,-6.871923263011581
+full_pgbadger_logging,3,119.38,83.941,134.262,-8.318037646589005
