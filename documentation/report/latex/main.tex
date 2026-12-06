@@ -706,9 +706,11 @@ was never the real fix.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.82\textwidth]{figures/pgmustard_s08.png}
-\caption{pgMustard, S08 deep-\code{OFFSET} sort: the index tip on the sort
-(5.0) ranks above the disk-spill tip (4.6), which agrees with the
-measured outcome in Table~\ref{tab:s08}.}
+\caption{pgMustard, S08 deep-\code{OFFSET} sort. The top-ranked tip
+(Rows Discarded, 5.0) is selected on the Limit node, and the Sort node,
+77\% of the 748\,ms total, scores 5.0. On that node the index tip (5.0)
+ranks above the disk-spill tip (4.6), which agrees with the measured
+outcome in Table~\ref{tab:s08}.}
 \label{fig:pgmustard}
 \end{figure*}
 
