@@ -4,6 +4,7 @@
 %  All results are final; no \res or \todo markers remain in the text.
 % =====================================================================
 \documentclass[conference]{IEEEtran}
+\usepackage[letterpaper,top=0.6in,bottom=0.75in,left=0.6in,right=0.6in,columnsep=0.22in]{geometry}
 \IEEEoverridecommandlockouts
 
 \usepackage{cite}
@@ -1339,8 +1340,13 @@ be validated against measured outcomes rather than accepted on trust.
 All source code, scenario scripts, the deterministic dataset generator, raw
 and processed results, tool reports, screenshots and a clean-machine
 reproduction guide are available in the project repository
-\cite{artifact}. A fresh clone reproduces byte-identical data (verified by
-MD5 fingerprint) and the baseline within normal run-to-run variation.
+\cite{artifact}. A fresh clone reproduces the baseline within normal
+run-to-run variation. The dataset fingerprint (MD5 of every row) was
+identical on the two x86-64 team machines. On the third, an Apple Silicon
+machine, all columns matched except the sub-second part of
+\code{order\_date}, which floating-point rounding computes differently on
+that architecture. No query in this study depends on sub-second
+timestamps.
 
 \section*{Author Contributions}
 A.~Hussain: workload design, comparison and visualization tooling, dbForge
