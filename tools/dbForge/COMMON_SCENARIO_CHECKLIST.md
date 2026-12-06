@@ -14,3 +14,6 @@ Use existing `database/scenarios/*/setup.sql`, `probe.sql`, and `restore.sql` on
 | S08 | Deep OFFSET and window sort | Full-table sort instead |
 
 For each matching scenario save one or two screenshots showing the query and tool output. Record any native actionable recommendation verbatim, or explicitly record none observed. Manual SQL is supporting ground truth only. Update official scores only after this pass. Keep teammates' columns and expected-results CSV unchanged until their own observations are available.
+
+## Completion update
+All eight selected diagnostic probes have screenshot evidence; see EVALUATION.md §7 for score and caveats. Final S08 restoration confirmation and peer review remain pending.
