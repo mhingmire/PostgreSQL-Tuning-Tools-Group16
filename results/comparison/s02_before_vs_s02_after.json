@@ -1,0 +1,167 @@
+{
+  "before_label": "s02_before",
+  "after_label": "s02_after",
+  "workload_mode": "custom_orders",
+  "parameters": {
+    "clients": 10,
+    "threads": 2,
+    "duration_seconds": 30,
+    "query_repeats": 3,
+    "warmup_seconds": 0,
+    "pgbench_scale": 50
+  },
+  "before_runs": 3,
+  "after_runs": 3,
+  "aggregate_comparison": [
+    {
+      "metric": "TPS",
+      "unit": "transactions/s",
+      "direction": "higher",
+      "before": 131.109,
+      "after": 8904.321,
+      "delta_pct": 6691.5406,
+      "status": "improved",
+      "improved": true,
+      "before_stddev": 9.2129,
+      "after_stddev": 920.9174
+    },
+    {
+      "metric": "Average latency",
+      "unit": "ms",
+      "direction": "lower",
+      "before": 76.534,
+      "after": 1.131,
+      "delta_pct": -98.5222,
+      "status": "improved",
+      "improved": true,
+      "before_stddev": 5.5873,
+      "after_stddev": 0.1104
+    },
+    {
+      "metric": "Mean of run p95 latencies",
+      "unit": "ms",
+      "direction": "lower",
+      "before": 122.599,
+      "after": 1.728,
+      "delta_pct": -98.5905,
+      "status": "improved",
+      "improved": true,
+      "before_stddev": 8.55,
+      "after_stddev": 0.3257
+    },
+    {
+      "metric": "Cache hit ratio",
+      "unit": "%",
+      "direction": "higher",
+      "before": 99.676,
+      "after": 99.999,
+      "delta_pct": 0.324,
+      "status": "improved",
+      "improved": true
+    },
+    {
+      "metric": "Shared blocks hit",
+      "unit": "blocks/run",
+      "direction": "context",
+      "before": 54259189.3,
+      "after": 17985208.3,
+      "delta_pct": -66.8532,
+      "status": "context-dependent",
+      "improved": null
+    },
+    {
+      "metric": "Shared blocks read",
+      "unit": "blocks/run",
+      "direction": "context",
+      "before": 184812.3,
+      "after": 188.0,
+      "delta_pct": -99.8983,
+      "status": "context-dependent",
+      "improved": null
+    },
+    {
+      "metric": "Temporary bytes",
+      "unit": "bytes/run",
+      "direction": "context",
+      "before": 0.0,
+      "after": 0.0,
+      "delta_pct": null,
+      "status": "unchanged",
+      "improved": null
+    }
+  ],
+  "query_comparison": [
+    {
+      "query_id": "Q1_status_date_filter",
+      "before_ms": 21.41,
+      "after_ms": 0.638,
+      "delta_pct": -97.0201,
+      "status": "improved",
+      "before_stddev": 5.1,
+      "after_stddev": 0.219,
+      "before_blks_read": 0.0,
+      "after_blks_read": 0.1
+    },
+    {
+      "query_id": "Q2_priority_cancelled_agg",
+      "before_ms": 18.079,
+      "after_ms": 1.132,
+      "delta_pct": -93.7386,
+      "status": "improved",
+      "before_stddev": 0.279,
+      "after_stddev": 0.775,
+      "before_blks_read": 0.0,
+      "after_blks_read": 8.3
+    },
+    {
+      "query_id": "Q3_region_segment_join",
+      "before_ms": 49.118,
+      "after_ms": 84.768,
+      "delta_pct": 72.5803,
+      "status": "regressed",
+      "before_stddev": 0.29,
+      "after_stddev": 21.514,
+      "before_blks_read": 0.0,
+      "after_blks_read": 0.0
+    },
+    {
+      "query_id": "Q4_customer_email_lookup",
+      "before_ms": 0.064,
+      "after_ms": 0.151,
+      "delta_pct": 135.9375,
+      "status": "regressed",
+      "before_stddev": 0.008,
+      "after_stddev": 0.152,
+      "before_blks_read": 0.0,
+      "after_blks_read": 0.0
+    },
+    {
+      "query_id": "Q5_region_top_orders_sort",
+      "before_ms": 27.399,
+      "after_ms": 1.481,
+      "delta_pct": -94.5947,
+      "status": "improved",
+      "before_stddev": 0.81,
+      "after_stddev": 0.69,
+      "before_blks_read": 0.0,
+      "after_blks_read": 0.4
+    },
+    {
+      "query_id": "Q6_vip_top_spenders",
+      "before_ms": 6.827,
+      "after_ms": 9.018,
+      "delta_pct": 32.0932,
+      "status": "regressed",
+      "before_stddev": 0.28,
+      "after_stddev": 4.219,
+      "before_blks_read": 0.0,
+      "after_blks_read": 0.0
+    }
+  ],
+  "notes": [
+    "Percent change = 100 \u00d7 (after \u2212 before) / before; unavailable for zero or missing baselines.",
+    "Shared block counts and temp bytes are totals per run, not normalized per transaction; the harness includes diagnostic queries in database stats.",
+    "The p95 metric is the mean of individual run p95 values, not a pooled percentile.",
+    "Matching parameters do not prove identical hardware, data, logging or configuration; verify experiment records."
+  ]
+}

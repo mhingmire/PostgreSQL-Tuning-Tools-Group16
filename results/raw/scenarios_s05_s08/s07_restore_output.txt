@@ -1,0 +1,10 @@
+ALTER SYSTEM
+ pg_reload_conf 
+----------------
+ t
+(1 row)
+
+DROP INDEX
+DROP INDEX
+ANALYZE
+ANALYZE
