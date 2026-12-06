@@ -38,3 +38,38 @@ Expected verification outputs:
 python workload\benchmark_scripts\run_benchmark.py --label clean_repro_baseline --workload custom_orders --runs 3 --duration 30
 ```
 Check `results/processed/` for the generated JSON/CSV summary and `results/raw/` for per-run logs.
+
+## 6. Dataset Fingerprint (run on every machine)
+The seed is deterministic, so every machine must produce identical data. Run this right after step 4:
+```powershell
+docker exec tuning_lab_pg17 psql -U projectuser -d tuning_lab -At -c "SELECT 'orders', count(*), sum(total_amount), md5(string_agg(order_id||':'||customer_id||':'||order_status||':'||order_date||':'||total_amount, ',' ORDER BY order_id)), count(*) FILTER (WHERE notes LIKE '%bloat-pass%') FROM orders UNION ALL SELECT 'customers', count(*), sum(loyalty_points), md5(string_agg(customer_id||':'||email, ',' ORDER BY customer_id)), 0 FROM customers;"
+```
+Expected output:
+```text
+orders|500000|628388933.59|8484001e7f8b34d4ccd53290deda2002|0
+customers|20000|50080255|bc9ab82f458241dcd58d2351f1f65754|0
+```
+- The two **MD5 hashes** must match exactly. If they don't, the data differs and results are not comparable.
+- `sum(loyalty_points)` is **50080255 only right after seeding**: the workload updates loyalty points, so it changes after any benchmark. That is expected; only the hashes matter then.
+- The last `orders` column counts leftover S04 markers and must be **0**. If not, run `database/scenarios/s04_table_bloat/restore.sql` or reseed.
+
+| Machine | orders MD5 | customers MD5 | Matches? | Date |
+|---|---|---|---|---|
+| Mrida (P1) | `8484001e…2002` | `bc9ab82f…1754` | yes | 2026-12-06 |
+| Atika (P3) | | | | |
+| Jasnav (P2) | | | | |
+
+## 7. Clean-Environment Test Record
+**2026-12-06, P1 machine (Windows 11, Docker Desktop 29.9.3).** Fresh `git clone` of `finalbranch` at `4b33a67` into an empty folder, new `.env` from `.env.example`, and a separate container and volume (port 5434) so the existing lab was not reused. Steps 3–6 followed exactly as written above.
+
+| Check | Expected | Result |
+|---|---|---|
+| Container start | healthy | healthy in under 15 s |
+| Seed orders/customers | 20,000 / 500,000 rows | yes (19 s) |
+| pgbench init, scale 50 | ~5,000,000 accounts | yes (25 s) |
+| `02_verify_setup.sql` | PostgreSQL 17.x, 3 extensions, settings from config file | PostgreSQL 17.12; `pg_stat_statements`, `pgstattuple`, `pg_buffercache`; all settings `configuration file` |
+| Fingerprint (§6) | both MD5 match | **identical** to the lab database |
+| Baseline, 3 × 30 s | comparable to the lab baseline (100.7 ± 7.6 TPS, 60 s runs) | 88.6 / 101.1 / 93.7 TPS, no failures |
+| Demo SQL (`presentation/demo/sql/`) | plans as described in `DEMO_SCRIPT.md` | all 7 files behaved as described; restore returned to 2 indexes |
+
+Atika and Jasnav should add their own fingerprint row to §6 from their machines.
