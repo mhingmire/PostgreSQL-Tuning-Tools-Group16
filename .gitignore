@@ -33,3 +33,4 @@ desktop.ini
 tools/dbForge/*.bak
 tools/pgBadger/*.html
 !tools/pgBadger/README.md
+documentation/report/latex/overleaf_upload.zip
