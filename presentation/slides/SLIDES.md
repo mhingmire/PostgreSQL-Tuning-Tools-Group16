@@ -1,28 +1,36 @@
-# Final slide outline — Group 16
+# Final Presentation: Group 16
 
-Authoritative deck: `Group16_PostgreSQL_Final.pptx`. Full dialogue and timing: `FINAL_SPEAKING_SCRIPT.md`. Main slides 1–19, backup slides 20–23. Source commit 1e4cb092.
+**Final deck:** [Group16_Final_Presentation_Slides.pdf](Group16_Final_Presentation_Slides.pdf) (27 slides: main talk 1-22, appendix 23-27).  
+**Speaking script:** [FINAL_SPEAKING_SCRIPT.md](FINAL_SPEAKING_SCRIPT.md). **Demo:** [../demo/DEMO_SCRIPT.md](../demo/DEMO_SCRIPT.md).
 
-1. **PostgreSQL
-under pressure** — Mrida | 0:25
-2. **Can a tuning tool actually tell us what to fix?** — Mrida | 0:35
-3. **From SQL statement to durable storage** — Mrida | 0:55
-4. **Architecture creates both strengths and tuning risks** — Mrida | 0:40
-5. **A reproducible retail-order workload** — Jasnav | 0:40
-6. **Eight problems, one controlled method** — Jasnav | 0:40
-7. **Four tools observe four different signals** — Atika | 0:40
-8. **Logs and plans answer different questions** — Mrida | 0:40
-9. **A visual plan is not an automatic diagnosis** — Atika / Jasnav | 0:45
-10. **No tool covers every scenario** — Atika | 0:40
-11. **A composite index transformed the workload** — Mrida | 0:40
-12. **More memory was not the answer** — Mrida | 0:35
-13. **Index cleanup reduces writes; bloat repair saves space** — Jasnav | 0:55
-14. **Query shape and memory changed the execution path** — Atika | 0:50
-15. **Removing a text cast unlocked indexed access** — Atika | 0:45
-16. **Full logging costs storage, not throughput** — Jasnav | 0:35
-17. **Watch the optimizer change its plan** — Mrida / Atika | 1:50
-18. **We fixed the lab before trusting the results** — Jasnav / Atika | 0:45
-19. **The best tuning tool is a verified workflow** — Atika | 0:35
-20. **Experiment 3: concurrent results in full** — Backup. The three tested concurrent cases have different query costs and are not ranked by absolute TPS. The query-level and concurrent tests are separate.
-21. **Peer review changed the interpretation** — Backup: final score 4/16 for postgresqltuner; canonical Experiment 2 replaces confounded original measurements.
-22. **Reproduce the study from the repository** — Backup. The repository is the reproducibility package. The recording link must be added separately after the group records its presentation.
-23. **References and presentation plan** — Backup: latest archive commit 1e4cb092. Rehearse and record; upload presentation link separately.
+## Main talk
+| Slide | Section | Title |
+|---:|---|---|
+| 1 | Title | PostgreSQL performance tuning tools |
+| 2 | Research objective | Why PostgreSQL tuning matters (goals and extensions) |
+| 3 | Architecture | How a SQL query becomes durable data |
+| 4 | Architecture | Core functions, scalability and security |
+| 5 | Testbed | Reproducible laboratory and data flow |
+| 6 | Case study | Retail-order workload and benchmark design |
+| 7 | Methodology | Eight fault scenarios, one evaluation method |
+| 8 | Tool evaluation | Five evidence sources, four scored tools |
+| 9-12 | Tool evidence | From workload hotspot to plan diagnosis (pgBadger, pgMustard, dbForge screenshots) |
+| 13 | Ground truth | No single tool covered every fault (scores 7, 5, 4, 4 of 16) |
+| 14 | Experiment 1, S01 | Composite index eliminates scan and sort work (46.6×, 20.1×) |
+| 15 | Experiment 1, S08 | Removing the sort beats adding memory (+45% slower with more work_mem) |
+| 16 | Experiment 2, S02-S04 | Index hygiene reduces write amplification (−26%, −37%) |
+| 17 | Experiment 3, S05-S07 | Six paired changes reveal different mechanisms |
+| 18 | Experiment 3, concurrent | Native join keys unlock indexed access (22× TPS) |
+| 19 | Monitoring overhead | Full logging: limited observed throughput impact (−4.6%) |
+| 20 | Live demonstration | Watch the optimizer change its plan |
+| 21 | Challenges and limitations | What went wrong and how we fixed it |
+| 22 | Conclusion | A verified workflow beats any single tuning tool |
+
+## Appendix (backup)
+| Slide | Title |
+|---:|---|
+| 23 | Concurrent results in full |
+| 24 | Buffer and temporary-block evidence |
+| 25 | dbForge plan and catalog snapshots |
+| 26 | PowerShell commands for the S01 demo |
+| 27 | Evidence and final deliverables |

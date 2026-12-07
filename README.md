@@ -29,7 +29,7 @@ We tested the five PostgreSQL tuning tools from the course readings (the built-i
 |---|---|
 | **Final report (PDF, IEEE format, 7 pages)** | [documentation/report/latex/PostgreSQL_Tuning_Tools_Group16_Final_Report.pdf](documentation/report/latex/PostgreSQL_Tuning_Tools_Group16_Final_Report.pdf) |
 | Report source (LaTeX) and Overleaf instructions | [documentation/report/latex/](documentation/report/latex/) (`main.tex`, `refs.bib`, `figures/`, [README](documentation/report/latex/README.md)) |
-| Presentation slides and speaking script | [presentation/slides/](presentation/slides/) |
+| **Presentation slides (PDF, 27 slides)** | [presentation/slides/Group16_Final_Presentation_Slides.pdf](presentation/slides/Group16_Final_Presentation_Slides.pdf) (outline in [SLIDES.md](presentation/slides/SLIDES.md), script in [FINAL_SPEAKING_SCRIPT.md](presentation/slides/FINAL_SPEAKING_SCRIPT.md)) |
 | Live demo script and SQL | [presentation/demo/DEMO_SCRIPT.md](presentation/demo/DEMO_SCRIPT.md), [presentation/demo/sql/](presentation/demo/sql/) |
 | Demo video plan | [presentation/demo_video/demo_video_plan.md](presentation/demo_video/demo_video_plan.md) |
 | Reproducibility guide (clean machine + data fingerprints) | [documentation/reproducibility/clean_machine_reproducibility.md](documentation/reproducibility/clean_machine_reproducibility.md) |
