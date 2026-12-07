@@ -1,6 +1,6 @@
 # Final Presentation: Group 16
 
-**Final deck:** [Group16_Final_Presentation_Slides.pdf](Group16_Final_Presentation_Slides.pdf) (27 slides: main talk 1-22, appendix 23-27).  
+**Final deck:** [Group16_Final_Presentation_Slides.pdf](Group16_Final_Presentation_Slides.pdf) (editable: [.pptx](Group16_Final_Presentation_Slides.pptx); 27 slides: main talk 1-22, appendix 23-27).  
 **Speaking script:** [FINAL_SPEAKING_SCRIPT.md](FINAL_SPEAKING_SCRIPT.md). **Demo:** [../demo/DEMO_SCRIPT.md](../demo/DEMO_SCRIPT.md).
 
 ## Main talk
