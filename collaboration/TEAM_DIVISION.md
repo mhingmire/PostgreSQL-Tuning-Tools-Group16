@@ -1,7 +1,31 @@
 # Team Division of Work (Mrida, Jasnav, Atika)
 
-**Course:** COMPSCI 4411/9538 — Group 16  
+**Course:** COMPSCI 4411/9538, Group 16  
 **Project Topic:** PostgreSQL Tuning Tools  
+**Status:** Complete (December 2026). All 22 tasks (T-01 to T-22) are done.
+
+## Final outcome: who did what
+
+The plan below was written at the start of the project. Some ownership changed while the work was done. This table records what each member actually delivered; it matches the Author Contributions section of the final report.
+
+| Member | Delivered |
+|---|---|
+| **Mrida Hingmire (P1)** | Docker laboratory and benchmark harness; scenarios S01-S04; pgBadger and pgMustard evaluations; Optimization Experiment 1 (S01, S08); cross-review of the postgresqltuner scores (10/16 corrected to 4/16); final Experiment 2 and overhead runs; the 30-test suite; final report assembly |
+| **Jasnav Bajaj (P2)** | Deterministic dataset generation; scenarios S05-S08; postgresqltuner evaluation; first Experiment 2 and overhead runs and their measurement scripts; P2 challenges log |
+| **Atika Hussain (P3)** | Workload design; comparison and group-wide figure tooling; dbForge Studio evaluation; cross-tool comparison; Optimization Experiment 3 (S05-S07); final slide deck and speaking script |
+
+**Changes from the original plan**
+- **dbForge Studio** was evaluated by Atika (P3), not Jasnav (P2).
+- **Scenario scripts:** S01-S04 by Mrida, S05-S08 by Jasnav (the plan had them with P2 and P3).
+- **Experiment 2 and the overhead study** were first run by Jasnav. Cross-review found the first Experiment 2 confounded by a leftover S01 index and the first overhead run affected by drift, so Mrida redesigned and re-ran both. The first runs are kept in `results/` and marked as superseded.
+- **Cross-review of tool scores:** dbForge (P3) was agreed by P1, pgBadger (P1) was agreed by P3, and postgresqltuner (P2) was re-scored by P1 against its raw reports. All scores were then checked against one shared rule in `experiments/tool_evaluations/ground_truth_matrix.md`.
+
+Where each deliverable lives: see the "Where to find everything" table in the root [README.md](../README.md).
+
+---
+
+## Original plan (start of project)
+
 **Members & Role Mapping:**
 - **Mrida Hingmire (P1):** Benchmark Harness, pgBadger & pgMustard, Optimization Exp 1, Methodology & Baseline Writing (~42.5 hrs)
 - **Jasnav Bajaj (P2):** Data Seeding, postgresqltuner & dbForge Studio, Overhead & Bloat Exp 2, Tool Profiles & Limitations Writing (~43.5 hrs)

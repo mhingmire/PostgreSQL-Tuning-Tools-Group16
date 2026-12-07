@@ -1,172 +1,154 @@
-# PostgreSQL Tuning Tools – Group 16
+# PostgreSQL Tuning Tools: A Ground-Truth Evaluation of Detection, Diagnosis and Measured Impact
 
-**Course:** COMPSCI 4411/9538  
-**Group Members:** Mrida Hingmire, Atika Hussain, Jasnav Bajaj
+**COMPSCI 4411/9538, Group 16, Western University, December 2026**  
+Mrida Hingmire (P1), Jasnav Bajaj (P2), Atika Hussain (P3)
 
-A reproducible experimental framework for comparing four PostgreSQL performance tuning tools under identical PostgreSQL 17 hardware, dataset, and workload conditions:
+We tested the five PostgreSQL tuning tools from the course readings (the built-in **statistics system**, **pgBadger**, **pgMustard**, **dbForge Studio** and **postgresqltuner**) against **eight performance problems we injected on purpose**, so the right answer was known in advance. Every tool was scored with one rule, and every fix was measured three times before and after.
 
-1. **pgBadger** (Log analyzer)
-2. **pgMustard** (Web-based `EXPLAIN ANALYZE` plan analyzer)
-3. **dbForge Studio for PostgreSQL** (Desktop IDE & query profiler)
-4. **postgresqltuner** (SQL/catalog diagnostic & configuration auditor)
+**Start here:** read the [final report (PDF)](documentation/report/latex/PostgreSQL_Tuning_Tools_Group16_Final_Report.pdf). Everything else in this repository is the code and evidence behind it.
 
 ---
 
-## 1. Project Overview
+## Key results
 
-We evaluate each tool across four core criteria (**Bottleneck Identification**, **Index Analysis**, **Tuning Recommendations**, and **Reporting**) as well as installation/setup effort, ease of use, cost/licensing, compatibility, monitoring overhead, recommendation accuracy, and limitations. All experiments run against PostgreSQL 17 (`postgres:17`) seeded with:
-- **pgbench** at scale factor `50` (~5,000,000 `pgbench_accounts` rows)
-- **Order-management dataset** (`customers`: 20,000 rows; `orders`: 500,000 rows)
-- **Eight controlled scenarios** (`S01`–`S08`) tested before and after optimizations with >=3 benchmark repetitions per condition.
-
----
-
-## 2. Prerequisites
-
-- **Docker Desktop** (with Docker Compose v2+)
-- **Python 3.10+** with `python-dotenv` (optional `matplotlib` for `reports/figures/generate_figures.py`)
-- **Git**
-- **DBeaver Community Edition** (recommended for visual database inspection)
-- Optional tool-specific prerequisites: Perl / WSL (for `pgBadger` and `postgresqltuner`), modern browser (for `pgMustard`), Windows installer (for `dbForge Studio`).
+| Finding | Number | Where |
+|---|---|---|
+| Tool detection scores (out of 16) | pgMustard **7**, pgBadger **5**, dbForge **4**, postgresqltuner **4** | Report Table V |
+| No problem was fully solved by more than one tool | 8 of 8 scenarios | Report §VI-B |
+| Adding the S01 composite index | query **46.6×** faster, throughput **20.1×** | Report Table VII |
+| The textbook fix for sort spills (more `work_mem`) | made one query **45% slower** | Report Table VIII |
+| Dropping unused / duplicate indexes | inserts **37%** / **26%** faster | Report Table IX |
+| Removing a type cast that no tool named (S07) | throughput **21.10 → 465.07 TPS (22×)** | Report Table X |
+| Cost of full statement logging (needed by pgBadger) | **−4.6%** TPS (within run-to-run noise), **364 MB** of log per day | Report Table XI |
 
 ---
 
-## 3. Installation & Starting Docker
+## Deliverables
 
-1. Clone the repository and enter the project directory:
-   ```powershell
-   git clone https://github.com/mhingmire/PostgreSQL-Tuning-Tools-Group16.git
-   cd PostgreSQL-Tuning-Tools-Group16
-   ```
-2. Create your local environment configuration from the template (never commit `.env`):
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-   Edit `.env` and set a strong `POSTGRES_PASSWORD`.
-3. Start PostgreSQL 17 and verify the health check passes:
-   ```powershell
-   docker compose up -d
-   docker compose ps
-   ```
+| Deliverable | Location |
+|---|---|
+| **Final report (PDF, IEEE format, 7 pages)** | [documentation/report/latex/PostgreSQL_Tuning_Tools_Group16_Final_Report.pdf](documentation/report/latex/PostgreSQL_Tuning_Tools_Group16_Final_Report.pdf) |
+| Report source (LaTeX) and Overleaf instructions | [documentation/report/latex/](documentation/report/latex/) (`main.tex`, `refs.bib`, `figures/`, [README](documentation/report/latex/README.md)) |
+| Presentation slides and speaking script | [presentation/slides/](presentation/slides/) |
+| Live demo script and SQL | [presentation/demo/DEMO_SCRIPT.md](presentation/demo/DEMO_SCRIPT.md), [presentation/demo/sql/](presentation/demo/sql/) |
+| Demo video plan | [presentation/demo_video/demo_video_plan.md](presentation/demo_video/demo_video_plan.md) |
+| Reproducibility guide (clean machine + data fingerprints) | [documentation/reproducibility/clean_machine_reproducibility.md](documentation/reproducibility/clean_machine_reproducibility.md) |
+| Automated tests (30) | [tests/](tests/) (see [Tests](#tests)) |
 
 ---
 
-## 4. Initializing the Database & Loading Sample Data
+## Where to find everything
 
-On first startup, Docker automatically runs:
-- `database/initialization/01_extensions.sql` (`pg_stat_statements`, `pgstattuple`, `pg_buffercache`)
-- `database/schema/01_order_management_schema.sql` (`customers` and `orders` tables + baseline FK index)
+| If you want... | Open |
+|---|---|
+| The tool scores and the scoring rule | [experiments/tool_evaluations/ground_truth_matrix.md](experiments/tool_evaluations/ground_truth_matrix.md), [observed_detection_scores.csv](experiments/tool_evaluations/observed_detection_scores.csv) |
+| All four tools compared side by side | [experiments/tool_evaluations/CROSS_TOOL_COMPARISON.md](experiments/tool_evaluations/CROSS_TOOL_COMPARISON.md) |
+| Each tool's full evaluation | [pgBadger](tools/pgBadger/EVALUATION.md) · [pgMustard](tools/pgMustard/EVALUATION.md) · [dbForge](tools/dbForge/EVALUATION.md) · [postgresqltuner](tools/postgresqltuner/EVALUATION.md) |
+| Raw tool output (proof behind each score) | [reports/tool_reports/](reports/tool_reports/) (pgBadger HTML, postgresqltuner text), [reports/screenshots/](reports/screenshots/) (pgBadger, pgMustard, dbForge), [tools/pgMustard/exported_plans/](tools/pgMustard/exported_plans/) |
+| Experiment 1: missing index (S01), sort spills (S08) | [experiments/optimization/EXPERIMENT1_S01_S08.md](experiments/optimization/EXPERIMENT1_S01_S08.md) |
+| Experiment 2: duplicate / unused indexes, bloat (S02-S04) | [experiments/optimization/EXPERIMENT2_S02_S04.md](experiments/optimization/EXPERIMENT2_S02_S04.md) |
+| Experiment 3: configuration, scans, joins (S05-S07) | [experiments/optimization/EXPERIMENT3_FINDINGS.md](experiments/optimization/EXPERIMENT3_FINDINGS.md) |
+| Logging overhead | [experiments/overhead/overhead_protocol.md](experiments/overhead/overhead_protocol.md) |
+| The eight injected problems | [database/scenarios/](database/scenarios/) (each has `setup.sql`, `probe.sql`, `restore.sql`; overview in its [README](database/scenarios/README.md)) |
+| PostgreSQL architecture analysis | [documentation/architecture/system_architecture.md](documentation/architecture/system_architecture.md) |
+| Methodology and the statistics views used as ground truth | [documentation/methodology/experimental_methodology.md](documentation/methodology/experimental_methodology.md), [postgresql_statistics_views.md](documentation/methodology/postgresql_statistics_views.md) |
+| Challenges we hit and how we solved them | Report §VIII; [P2](documentation/methodology/P2_CHALLENGES_LOG.md) and [P3](documentation/methodology/P3_CHALLENGES_LOG.md) challenge logs |
+| Raw benchmark data and processed results | [results/raw/](results/raw/), [results/processed/](results/processed/), [results/comparison/](results/comparison/) |
+| Charts | [reports/figures/](reports/figures/) |
+| Who did what | [collaboration/TEAM_DIVISION.md](collaboration/TEAM_DIVISION.md) (final outcome) and [collaboration/](collaboration/) |
 
-Next, populate the deterministic order-management dataset (20,000 customers, 500,000 orders) and initialize `pgbench` at scale factor 50:
+**Superseded runs.** A few early result files are kept for transparency but are not used in the report: the first Experiment 2 run (confounded by a leftover index) and the first overhead run (affected by drift). Each is marked as superseded in its experiment document.
 
+---
+
+## Repository layout
+
+```text
+database/        schema, seeded data generator, extensions, 8 scenario folders (S01-S08)
+workload/        pgbench workload script, diagnostic queries, benchmark harness (run_benchmark.py)
+experiments/     baseline, Experiments 1-3, overhead study, tool scoring and comparison
+tools/           one folder per tool: evaluation, helper scripts, exported plans
+results/         raw/ (pgbench logs, plans), processed/ (CSV/JSON summaries), comparison/
+reports/         figures, screenshots, raw tool reports
+documentation/   report (LaTeX + PDF), architecture, methodology, reproducibility, setup guides
+presentation/    slides, speaking script, demo script and SQL, demo video plan
+collaboration/   team division, contribution log, git workflow
+tests/           30 automated tests
+```
+
+---
+
+## Setup and running the lab
+
+### Prerequisites
+- **Docker Desktop** (Compose v2+), **Git**, **Python 3.10+** with `python-dotenv`, `pytest` and `matplotlib`
+- Optional: **DBeaver** (visual inspection); Perl or WSL (pgBadger, postgresqltuner); a browser (pgMustard); Windows (dbForge Studio)
+
+### 1. Start PostgreSQL 17
 ```powershell
-# Load 20,000 customers + 500,000 orders
+git clone https://github.com/mhingmire/PostgreSQL-Tuning-Tools-Group16.git
+cd PostgreSQL-Tuning-Tools-Group16
+Copy-Item .env.example .env        # then set POSTGRES_PASSWORD in .env (never commit .env)
+docker compose up -d
+docker compose ps                  # tuning_lab_pg17 should be "healthy"
+```
+On first start, Docker creates the extensions (`pg_stat_statements`, `pgstattuple`, `pg_buffercache`) and the `customers` / `orders` tables.
+
+### 2. Load the data
+```powershell
 Get-Content database\seed\01_generate_order_data.sql -Raw | docker exec -i tuning_lab_pg17 psql -U projectuser -d tuning_lab
-
-# Initialize pgbench scale factor 50
 python database\seed\02_init_pgbench.py
-
-# Verify extensions, settings, and row counts
 Get-Content database\initialization\02_verify_setup.sql -Raw | docker exec -i tuning_lab_pg17 psql -U projectuser -d tuning_lab
 ```
+To confirm your data is identical to ours, run the fingerprint check in [clean_machine_reproducibility.md §6](documentation/reproducibility/clean_machine_reproducibility.md).
 
----
+### 3. Connect with DBeaver (optional)
+Host `localhost`, port `5432`, database `tuning_lab`, user `projectuser`, password from your `.env`. If you get "password authentication failed" with the right password, another PostgreSQL is running on port 5432 (see [dbeaver_connection_guide.md](documentation/setup_guides/dbeaver_connection_guide.md)).
 
-## 5. Connecting Through DBeaver
-
-Use these exact settings in DBeaver (**Database -> New Database Connection -> PostgreSQL**):
-
-- **Host:** `localhost`
-- **Port:** `5432`
-- **Database:** `tuning_lab`
-- **Username:** `projectuser`
-- **Password:** Read from your local `.env` file (`POSTGRES_PASSWORD`)
-
-Click **Test Connection** (download the PostgreSQL JDBC driver if DBeaver prompts you). See [dbeaver_connection_guide.md](documentation/setup_guides/dbeaver_connection_guide.md) for screenshot-ready validation queries.
-
----
-
-## 6. Running Workloads, Scenarios & Collecting Statistics
-
-### Baseline Benchmark (3 repetitions)
+### 4. Run a benchmark
 ```powershell
-python experiments\baseline\run_baseline.py
+python workload\benchmark_scripts\run_benchmark.py --label my_run --workload custom_orders --runs 3 --duration 60
 ```
+Results are written to `results/raw/` and `results/processed/`.
 
-### Custom Benchmark Run (TPS, avg latency, p95 latency, buffer hits/reads)
+### 5. Try one scenario (S01, missing index)
 ```powershell
-python workload\benchmark_scripts\run_benchmark.py --label baseline_clean --workload custom_orders --runs 3 --duration 30
-```
-
-### Collecting Database Statistics
-```powershell
-Get-Content database\statistics\collect_stats.sql -Raw | docker exec -i tuning_lab_pg17 psql -U projectuser -d tuning_lab
-```
-
-### Accessing PostgreSQL Logs (for pgBadger)
-PostgreSQL writes `pgBadger`-formatted logs (`log_line_prefix = '%t [%p]: [%l-1] user=%u,db=%d,app=%a,client=%h '`) inside the persistent `pgdata` volume (`/var/lib/postgresql/data/pgdata/log`). Copy them locally with:
-```powershell
-python tools\pgBadger\collect_logs.py
-```
-
----
-
-## 7. Running Controlled Scenarios & Before/After Experiments
-
-Run one scenario at a time from `database/scenarios/` (`S01`–`S08`):
-```powershell
-# Example: Scenario S01 (Missing Index)
-Get-Content database\scenarios\s01_missing_index\setup.sql -Raw | docker exec -i tuning_lab_pg17 psql -U projectuser -d tuning_lab
-Get-Content database\scenarios\s01_missing_index\probe.sql -Raw | docker exec -i tuning_lab_pg17 psql -U projectuser -d tuning_lab
-python workload\benchmark_scripts\run_benchmark.py --label before_opt --workload custom_orders --runs 3 --duration 30
-
-# Apply optimization & re-measure
-Get-Content experiments\optimization\01_apply_optimizations.sql -Raw | docker exec -i tuning_lab_pg17 psql -U projectuser -d tuning_lab
-python workload\benchmark_scripts\run_benchmark.py --label after_opt --workload custom_orders --runs 3 --duration 30
-
-# Compare before vs after
-python results\comparison\compare_before_after.py --before results\processed\<before>.json --after results\processed\<after>.json
-
-# Restore clean baseline before the next scenario
-Get-Content experiments\optimization\02_revert_optimizations.sql -Raw | docker exec -i tuning_lab_pg17 psql -U projectuser -d tuning_lab
+Get-Content database\scenarios\s01_missing_index\setup.sql   -Raw | docker exec -i tuning_lab_pg17 psql -U projectuser -d tuning_lab
+Get-Content database\scenarios\s01_missing_index\probe.sql   -Raw | docker exec -i tuning_lab_pg17 psql -U projectuser -d tuning_lab
 Get-Content database\scenarios\s01_missing_index\restore.sql -Raw | docker exec -i tuning_lab_pg17 psql -U projectuser -d tuning_lab
 ```
+Always run `restore.sql` before the next scenario, so one problem cannot affect another.
 
-### Measuring Monitoring Overhead
+### 6. Re-run the experiments
 ```powershell
-python experiments\overhead\measure_overhead.py --runs 3 --duration 20
+python experiments\optimization\run_experiment1.py                     # S01, S08
+python experiments\optimization\run_experiment2.py --runs 3 --reps 5   # S02-S04
+python experiments\optimization\run_experiment3.py                     # S05-S07 (query level)
+python experiments\overhead\measure_overhead.py --runs 3 --duration 60 --interleave
+```
+Each experiment document lists its exact protocol and canonical result files.
+
+### 7. Stop or reset
+```powershell
+docker compose stop        # stop, keep data
+docker compose start       # start again
+docker compose down -v     # delete the container AND all data
 ```
 
 ---
 
-## 8. Reproducing Results on a Clean Machine
+## Tests
 
-Follow the step-by-step checklist in [clean_machine_reproducibility.md](documentation/reproducibility/clean_machine_reproducibility.md).
-
-### Automated tests (30)
 ```powershell
 python -m pytest -v tests
 ```
+30 tests, each described in a comment at the top of the test:
+
 | Group | Tests | What they check |
 |---|---:|---|
-| Comparison script (`test_p3_comparison.py`) | 5 | before/after deltas, refusal of incompatible or under-sampled runs |
-| Code logic (`test_project.py::CodeLogic`) | 7 | percentile maths, pgbench output parsing, plan parsing, Experiment 1 statistics, rotated overhead order |
-| Scenario scripts (`ScenarioScripts`) | 4 | every scenario has setup/probe/restore; each restore drops every index and resets every setting its setup changes; S04 marker removal |
-| Report vs. data (`ReportMatchesData`) | 7 | tool scores, baseline, Experiments 1–3 and overhead numbers in `main.tex` recomputed from `results/processed/` |
-| Report source (`ReportSource`) | 4 | no pending markers, all citations/references/figures resolve, `.env` not tracked |
-| Live lab (`LiveLab`) | 3 | data fingerprint, clean state, S01 index changes the plan (skipped if the container is not running; no permanent changes) |
-
----
-
-## 9. Stopping and Restarting the Environment
-
-```powershell
-# Stop container while preserving the pgdata volume (including logs)
-docker compose stop
-
-# Restart later
-docker compose start
-
-# Tear down container & volumes completely (WARNING: deletes all DB data)
-docker compose down -v
-```
+| Comparison script (`test_p3_comparison.py`) | 1-5 | before/after % changes; refuses mismatched or under-sampled runs |
+| Code logic (`CodeLogic`) | 6-12 | percentile maths, pgbench output parsing, plan parsing, experiment statistics, rotated overhead order |
+| Scenario scripts (`ScenarioScripts`) | 13-16 | every scenario is complete; each restore undoes every index and setting its setup creates |
+| Report vs. data (`ReportMatchesData`) | 17-23 | every headline number in the report is recomputed from `results/processed/` and must match |
+| Report source (`ReportSource`) | 24-27 | no placeholders; citations, cross-references and figures resolve; `.env` not committed |
+| Live lab (`LiveLab`) | 28-30 | data fingerprint, clean state, S01 index changes the plan (skipped if Docker is not running; changes nothing) |

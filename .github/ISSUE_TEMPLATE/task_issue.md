@@ -1,6 +1,6 @@
 ---
 name: Project Task Issue
-about: Track an assignable task from TEAM_DIVISION.md / github_issues_backlog.csv
+about: Track an assignable task from collaboration/TEAM_DIVISION.md / github_issues_backlog.csv
 title: "[T-XX] <Short Task Title>"
 labels: enhancement
 ---
