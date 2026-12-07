@@ -5,7 +5,7 @@ Mrida Hingmire (P1), Jasnav Bajaj (P2), Atika Hussain (P3)
 
 We tested the five PostgreSQL tuning tools from the course readings (the built-in **statistics system**, **pgBadger**, **pgMustard**, **dbForge Studio** and **postgresqltuner**) against **eight performance problems we injected on purpose**, so the right answer was known in advance. Every tool was scored with one rule, and every fix was measured three times before and after.
 
-**Start here:** read the [final report (PDF)](documentation/report/latex/PostgreSQL_Tuning_Tools_Group16_Final_Report.pdf). Everything else in this repository is the code and evidence behind it.
+**Start here:** read the [final report (PDF)](documentation/report/latex/PostgreSQL_Tuning_Tools_Group16_Final_Report.pdf) and watch the [demo video](https://www.youtube.com/watch?v=UrxgQ_wLHug). Everything else in this repository is the code and evidence behind it.
 
 ---
 
@@ -29,9 +29,8 @@ We tested the five PostgreSQL tuning tools from the course readings (the built-i
 |---|---|
 | **Final report (PDF, IEEE format, 7 pages)** | [documentation/report/latex/PostgreSQL_Tuning_Tools_Group16_Final_Report.pdf](documentation/report/latex/PostgreSQL_Tuning_Tools_Group16_Final_Report.pdf) |
 | Report source (LaTeX) and Overleaf instructions | [documentation/report/latex/](documentation/report/latex/) (`main.tex`, `refs.bib`, `figures/`, [README](documentation/report/latex/README.md)) |
-| **Presentation slides (PDF, 27 slides)** | [presentation/slides/Group16_Final_Presentation_Slides.pdf](presentation/slides/Group16_Final_Presentation_Slides.pdf), editable [.pptx](presentation/slides/Group16_Final_Presentation_Slides.pptx) (outline in [SLIDES.md](presentation/slides/SLIDES.md), script in [FINAL_SPEAKING_SCRIPT.md](presentation/slides/FINAL_SPEAKING_SCRIPT.md)) |
-| Live demo script and SQL | [presentation/demo/DEMO_SCRIPT.md](presentation/demo/DEMO_SCRIPT.md), [presentation/demo/sql/](presentation/demo/sql/) |
-| Demo video plan | [presentation/demo_video/demo_video_plan.md](presentation/demo_video/demo_video_plan.md) |
+| **Presentation slides (PDF, 27 slides)** | [presentation/slides/Group16_Final_Presentation_Slides.pdf](presentation/slides/Group16_Final_Presentation_Slides.pdf), editable [.pptx](presentation/slides/Group16_Final_Presentation_Slides.pptx) |
+| **Demo video (YouTube)** | https://www.youtube.com/watch?v=UrxgQ_wLHug (also in [presentation/demo_video/](presentation/demo_video/README.md)) |
 | Reproducibility guide (clean machine + data fingerprints) | [documentation/reproducibility/clean_machine_reproducibility.md](documentation/reproducibility/clean_machine_reproducibility.md) |
 | Automated tests (30) | [tests/](tests/) (see [Tests](#tests)) |
 
@@ -71,7 +70,7 @@ tools/           one folder per tool: evaluation, helper scripts, exported plans
 results/         raw/ (pgbench logs, plans), processed/ (CSV/JSON summaries), comparison/
 reports/         figures, screenshots, raw tool reports
 documentation/   report (LaTeX + PDF), architecture, methodology, reproducibility, setup guides
-presentation/    slides, speaking script, demo script and SQL, demo video plan
+presentation/    slides (PDF + PPTX), demo video link
 collaboration/   team division, contribution log, git workflow
 tests/           30 automated tests
 ```
